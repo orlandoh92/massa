@@ -1,7 +1,8 @@
 // cart.js
 // Pure functions to manage the order.
-// A cart is an array of lines: { value: "smash", quantity: 2 }
-// Names and prices are NOT stored here: they are looked up in menuItems.
+// A cart is an array of lines: { value: "margherita", quantity: 2 }
+// Names and prices are NOT stored here: they are looked up in the catalog
+// (menu + merch) that script.js passes in.
 
 const roundToCents = (amount) => Math.round(amount * 100) / 100
 

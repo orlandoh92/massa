@@ -1,42 +1,20 @@
 import { saveData, getData, removeData } from "./storage.js"
 import { addToCart, changeQuantity, removeFromCart, getCartTotal, sanitizeCart } from "./cart.js"
+import { business, menuCategories, menuItems, merchItems } from "./data.js"
 
 // Animation system
-document.documentElement.classList.add('js-loaded')
+document.documentElement.classList.add("js-loaded")
 
-// Select color on change
-document.getElementById('item').addEventListener('change', function() {
-  this.style.color = this.value ? '#333333' : '#aaaaaa'
-})
+// Everything that can go in the cart: food + merch
+const catalog = [...menuItems, ...merchItems]
 
-// Business data
-const business = {
-  name: "NOSH",
-  slogan: "Más que solo comida.",
-  schedule: {
-    weekday: { open: 11, close: 23 },
-    weekend: { open: 11, close: 2 }   // closes next day at 2am
-  }
-}
+const now = new Date()
+const today = now.getDay()       // 0 = Sunday ... 6 = Saturday
+const currentHour = now.getHours()
 
-// Schedule by day
-const today = new Date().getDay()
-// 0 = Sunday, 1 = Monday, 2 = Tuesday, 3 = Wednesday, 4 = Thursday, 5 = Friday, 6 = Saturday
-
-// Current time
-const currentTime = new Date().getHours()
-
-// Menu Items
-const menuItems = [
-  { value: "classic", name: "Classic NOSH", price: 5.00, category: "burger", description: "Carne 200g, queso americano, lechuga, tomate y salsa de la casa." },
-  { value: "smash", name: "Double Smash", price: 7.50, category: "burger", description: "Doble carne smash, doble queso, cebolla caramelizada y pepinillos." },
-  { value: "street-dog", name: "Street Dog", price: 4.00, category: "hotdog", description: "Salchicha ahumada, mostaza, ketchup, cebolla y papas fritas (ralladas)." },
-  { value: "bacon-dog", name: "Bacon Dog", price: 5.50, category: "hotdog", description: "Salchicha envuelta en bacon, queso derretido y jalapeños." },
-  { value: "fries", name: "Papas NOSH", price: 2.50, category: "sides", description: "Papas fritas con aliño especial y salsa ranch." },
-  { value: "soda", name: "Refresco", price: 1.50, category: "sides", description: "Coca-Cola, Nestea o agua. Vaso grande con hielo." }
-]
-
-// FUNCTIONS
+// ========================
+// PURE HELPERS
+// ========================
 
 // Returns greeting based on current hour
 const getGreeting = (hour) => {
@@ -45,13 +23,25 @@ const getGreeting = (hour) => {
   return "Buenas noches"
 }
 
-// Calculates total price of an order line (listed prices are final)
-const calculateOrderTotal = (price, quantity) =>
-  Math.round(price * quantity * 100) / 100
+// Formats a number as price string
+const formatPrice = (price) => `$${Number(price).toFixed(2)}`
 
-// Return products filtered by category
-const getProductsByCategory = (items, category) =>
-  items.filter(item => item.category === category)
+// Returns product object by its value (id)
+const getProductByValue = (value) =>
+  catalog.find(item => item.value === value)
+
+// Returns the products of a menu category ("recomendados" is virtual)
+const getProductsByCategory = (items, categoryId) =>
+  categoryId === "recomendados"
+    ? items.filter(item => item.recommended)
+    : items.filter(item => item.category === categoryId)
+
+const getCategoryName = (categoryId) =>
+  menuCategories.find(c => c.id === categoryId)?.name ?? ""
+
+// Turns "Edición local" into "edicion-local" (for CSS modifiers)
+const slugify = (text) =>
+  text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, "-")
 
 // Returns business status for a given day and hour
 const getBusinessStatus = (day, hour, schedule) => {
@@ -68,104 +58,51 @@ const getBusinessStatus = (day, hour, schedule) => {
   const openFromYesterday =
     crossesMidnight(yesterdayHours) && hour < yesterdayHours.close
 
-  const isCurrentlyOpen = openFromToday || openFromYesterday
+  const isOpen = openFromToday || openFromYesterday
 
-  return {
-    isOpen: isCurrentlyOpen,
-    status: isCurrentlyOpen ? "Open now" : "Closed now"
-  }
+  return { isOpen, status: isOpen ? "Abierto ahora" : "Cerrado ahora" }
 }
 
-const businessStatus = getBusinessStatus(today, currentTime, business.schedule)
-
-// Formats a number as price string
-const formatPrice = (price) => `$${parseFloat(price).toFixed(2)}`
-
-// Order summary
-const orderSummary = (itemName, quantity) => {
-  const item = menuItems.find(i => i.name === itemName)
-  if (!item) return "Product not found"
-  const total = calculateOrderTotal(item.price, quantity)
-  const formattedTotal = formatPrice(total)
-  return `Order: ${item.name} x${quantity} = ${formattedTotal}`
-}
-
-// Calculate total value of all menu items
-const getMenuTotal = (items) => 
-  items.reduce((acc, item) => acc + item.price, 0).toFixed(2)
-
-// Returns menu items formatted for display
-const getFormattedMenu = (items) =>
-  items.map(({name, price, category}) => ({
-    name,
-    price: formatPrice(price),
-    category 
-  }))
-
-// Returns combined items from multiple categories
-const getItemsByCategories = (items, ...categories) =>
-  categories.flatMap(category => getProductsByCategory(items, category))
-
-// Returns product object from select option value
-const getProductByValue = (value) =>
-  menuItems.find(item => item.value === value)
-
 // ========================
-// API CALLS
+// TEMPLATES
 // ========================
 
-// Fetch food images from DummyJSON
-const fetchMenuImages = async () => {
-  const productImages = document.querySelectorAll(".product img")
+// One product card (used by the menu and the merch section)
+const productCardHTML = (item, { showCategory = false } = {}) => {
+  const { value, name, price, description, icon, category, tags = [] } = item
 
-  // Loading state
-  productImages.forEach(img => {
-    img.style.opacity = "0.3"
-  })
+  const tagsHTML = tags.length
+    ? `<ul class="product__tags">${tags
+        .map(tag => `<li class="tag tag--${slugify(tag)}">${tag}</li>`)
+        .join("")}</ul>`
+    : ""
 
-  try {
-    const response = await fetch("https://dummyjson.com/recipes?limit=6")
-
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`)
-    }
-
-    const data = await response.json()
-    const images = data.recipes.map(recipe => recipe.image)
-
-    // Success state
-        // Success state
-    productImages.forEach((img, index) => {
-      if (!images[index]) {
-        img.style.opacity = "1"
-        return
-      }
-
-      img.onload = () => {
-        img.style.transition = "opacity 0.3s ease"
-        img.style.opacity = "1"
-      }
-      img.onerror = () => {
-        img.style.opacity = "1"
-      }
-      img.src = images[index]
-    })
-
-  } catch (error) {
-    console.error("Failed to fetch menu images:", error)
-
-    // Error state
-    productImages.forEach(img => {
-      img.style.opacity = "1"
-    })
-  }
+  return `
+    <article class="product" data-value="${value}" data-category="${category}">
+      <div class="product__media" aria-hidden="true">${icon}</div>
+      <div class="product-info">
+        ${showCategory ? `<span class="product__category">${getCategoryName(category)}</span>` : ""}
+        <h4>${name}</h4>
+        <p>${description}</p>
+        ${tagsHTML}
+        <div class="product__footer">
+          <span class="price">${formatPrice(price)}</span>
+          <button type="button"
+            class="product__add"
+            data-action="add"
+            data-value="${value}"
+            aria-label="Agregar ${name} al pedido">Agregar</button>
+        </div>
+      </div>
+    </article>
+  `
 }
 
 // ========================
 // CART STATE
 // ========================
 
-let cart = sanitizeCart(getData("cart"), menuItems)
+let cart = sanitizeCart(getData("cart"), catalog)
 
 // Draws the cart on screen from the cart state
 const renderCart = () => {
@@ -174,10 +111,10 @@ const renderCart = () => {
   const totalElement = document.getElementById("cart-total")
   if (!itemsList || !emptyMessage || !totalElement) return
 
-  // Combine each cart line with its product data (name, price) from the menu
+  // Combine each cart line with its product data (name, price) from the catalog
   const lines = cart
     .map(line => {
-      const product = menuItems.find(item => item.value === line.value)
+      const product = getProductByValue(line.value)
       return product ? { ...product, quantity: line.quantity } : null
     })
     .filter(Boolean)
@@ -199,10 +136,8 @@ const renderCart = () => {
   `).join("")
 
   emptyMessage.hidden = lines.length > 0
-  totalElement.textContent = formatPrice(getCartTotal(cart, menuItems))
+  totalElement.textContent = formatPrice(getCartTotal(cart, catalog))
 }
-
-renderCart()
 
 // The single entry point to change the cart: update, save and redraw
 const updateCart = (newCart) => {
@@ -211,194 +146,250 @@ const updateCart = (newCart) => {
   renderCart()
 }
 
-// ================
-// DOM MANIPULATION
-// ================
+renderCart()
 
-// update hero with dinamic greeting
+// ========================
+// HEADER & HERO
+// ========================
+
 const heroTitle = document.querySelector("#hero h2")
-const heroSubtitle = document.querySelector("#hero p")
-
 if (heroTitle) {
-  heroTitle.textContent= `${getGreeting(currentTime)}, bienvenido a ${business.name}!` 
+  heroTitle.textContent = `¡${getGreeting(currentHour)}! Bienvenido a ${business.name}`
 }
 
-if (heroSubtitle) {
-  heroSubtitle.textContent = business.slogan
-}
-
-// update business status in header
 const statusElement = document.getElementById("business-status")
-
-if(statusElement) {
-  statusElement.textContent = businessStatus.status
-  statusElement.classList.add(businessStatus.isOpen ? "status--open" : "status--closed")
+if (statusElement) {
+  const { isOpen, status } = getBusinessStatus(today, currentHour, business.schedule)
+  statusElement.textContent = status
+  statusElement.classList.add(isOpen ? "status--open" : "status--closed")
 }
 
-//render menu dinamically
-const menuContainer = document.getElementById("menu-container")
+// Hamburger menu
+const menuToggle = document.getElementById("menu-toggle")
+const navMenu = document.getElementById("main-nav")
 
-if (menuContainer){
-  const categories = ["burger", "hotdog", "sides"]
-  const categoryNames = {
-    burger: "Burgers",
-    hotdog: "Hot Dogs",
-    sides: "Sides & Drinks"
+if (menuToggle && navMenu) {
+  const setNavOpen = (open) => {
+    navMenu.classList.toggle("nav--open", open)
+    menuToggle.setAttribute("aria-expanded", String(open))
+    menuToggle.setAttribute("aria-label", open ? "Cerrar menú de navegación" : "Abrir menú de navegación")
   }
 
-  categories.forEach(category =>{
-    const products = getProductsByCategory(menuItems, category)
-
-    const categoryHTML = `
-      <div class="category">
-        <h3>${categoryNames[category]}</h3>
-        <div class="products-grid">
-          ${products.map(({ value, name, price, description }) => `
-            <article class="product" data-value="${value}">
-              <img src="https://via.placeholder.com/300x200"
-                  alt="${name}"
-                  loading="lazy">
-              <div class="product-info">
-                <h4>${name}</h4>
-                <p>${description}</p>
-                <span class="price">${formatPrice(price)}</span>
-                <button type="button"
-                  class="product__add"
-                  data-action="add"
-                  data-value="${value}"
-                  aria-label="Agregar ${name} al pedido">Agregar</button>
-              </div>
-            </article>
-          `).join("")}
-        </div>
-      </div>
-    `
-
-    menuContainer.insertAdjacentHTML("beforeend", categoryHTML)
+  menuToggle.addEventListener("click", () => {
+    setNavOpen(!navMenu.classList.contains("nav--open"))
   })
 
-  fetchMenuImages()
+  // Close menu when a nav link is clicked
+  navMenu.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => setNavOpen(false))
+  })
 }
 
-// Fill order select from menuItems
+// ========================
+// MENU (tabs by category)
+// ========================
+
+const menuContainer = document.getElementById("menu-container")
+
+const activateTab = (categoryId, { focus = false } = {}) => {
+  if (!menuContainer) return
+  const tab = menuContainer.querySelector(`#tab-${categoryId}`)
+  if (!tab) return
+
+  menuContainer.querySelectorAll("[role='tab']").forEach(t => {
+    const selected = t === tab
+    t.setAttribute("aria-selected", String(selected))
+    t.tabIndex = selected ? 0 : -1
+  })
+
+  menuContainer.querySelectorAll("[role='tabpanel']").forEach(panel => {
+    panel.hidden = panel.id !== `panel-${categoryId}`
+  })
+
+  if (focus) tab.focus()
+  saveData("menuTab", categoryId)
+}
+
+if (menuContainer) {
+  const categories = menuCategories
+    .map(category => ({ ...category, products: getProductsByCategory(menuItems, category.id) }))
+    .filter(category => category.products.length > 0)
+
+  const tabsHTML = categories.map(({ id, name, icon, products }) => `
+    <button type="button" class="menu-tab" role="tab"
+      id="tab-${id}" aria-controls="panel-${id}" aria-selected="false" tabindex="-1">
+      <span aria-hidden="true">${icon}</span> ${name}
+      <span class="menu-tab__count" aria-label="${products.length} productos">${products.length}</span>
+    </button>
+  `).join("")
+
+  const panelsHTML = categories.map(({ id, name, description, products }) => `
+    <div class="category" role="tabpanel" id="panel-${id}" aria-labelledby="tab-${id}" tabindex="0" hidden>
+      <div class="category__header">
+        <h3>${name}</h3>
+        <p>${description}</p>
+      </div>
+      <div class="products-grid">
+        ${products.map(item => productCardHTML(item, { showCategory: id === "recomendados" })).join("")}
+      </div>
+    </div>
+  `).join("")
+
+  menuContainer.innerHTML = `
+    <div class="menu-tabs" role="tablist" aria-label="Categorías del menú">${tabsHTML}</div>
+    ${panelsHTML}
+  `
+
+  // Restore the last tab the visitor saw (if it still exists)
+  const savedTab = getData("menuTab")
+  const initialTab = categories.some(c => c.id === savedTab) ? savedTab : categories[0]?.id
+  if (initialTab) activateTab(initialTab)
+
+  const tablist = menuContainer.querySelector("[role='tablist']")
+
+  tablist.addEventListener("click", (e) => {
+    const tab = e.target.closest("[role='tab']")
+    if (tab) activateTab(tab.id.replace("tab-", ""))
+  })
+
+  // Keyboard navigation between tabs (WAI-ARIA tabs pattern)
+  tablist.addEventListener("keydown", (e) => {
+    const tabs = [...tablist.querySelectorAll("[role='tab']")]
+    const index = tabs.indexOf(document.activeElement)
+    if (index === -1) return
+
+    const targets = {
+      ArrowRight: (index + 1) % tabs.length,
+      ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1
+    }
+    if (!(e.key in targets)) return
+
+    e.preventDefault()
+    activateTab(tabs[targets[e.key]].id.replace("tab-", ""), { focus: true })
+  })
+}
+
+// ========================
+// MERCH
+// ========================
+
+const merchContainer = document.getElementById("merch-container")
+
+if (merchContainer) {
+  merchContainer.innerHTML = merchItems.map(item => productCardHTML(item)).join("")
+}
+
+// ========================
+// GAME LINK
+// ========================
+
+const gameLink = document.getElementById("game-link")
+
+if (gameLink) {
+  if (business.links.game) {
+    gameLink.href = business.links.game
+    gameLink.setAttribute("aria-label", `Jugar al videojuego de ${business.name} — abre en nueva pestaña`)
+  } else {
+    // No URL configured yet: show the button as "coming soon"
+    gameLink.removeAttribute("href")
+    gameLink.removeAttribute("target")
+    gameLink.setAttribute("aria-disabled", "true")
+    gameLink.querySelector(".game-cta__label").textContent = "Próximamente"
+  }
+}
+
+// ========================
+// ORDER FORM SELECT
+// ========================
+
 const itemSelect = document.getElementById("item")
 
+// Sets the select value and its "has value" style in one place
+const setSelectValue = (value) => {
+  if (!itemSelect) return
+  itemSelect.value = value
+  itemSelect.classList.toggle("selected", Boolean(itemSelect.value))
+}
+
 if (itemSelect) {
-  menuItems.forEach(({ value, name, price }) => {
-    itemSelect.insertAdjacentHTML(
-      "beforeend",
-      `<option value="${value}">${name} - ${formatPrice(price)}</option>`
-    )
-  })
+  const groups = [
+    ...menuCategories
+      .filter(c => c.id !== "recomendados")
+      .map(c => ({ label: c.name, items: getProductsByCategory(menuItems, c.id) })),
+    { label: "Merch", items: merchItems }
+  ]
+
+  itemSelect.insertAdjacentHTML("beforeend", groups
+    .filter(group => group.items.length)
+    .map(({ label, items }) => `
+      <optgroup label="${label}">
+        ${items.map(({ value, name, price }) =>
+          `<option value="${value}">${name} - ${formatPrice(price)}</option>`).join("")}
+      </optgroup>
+    `).join(""))
+
+  itemSelect.addEventListener("change", () => setSelectValue(itemSelect.value))
+}
+
+// ========================
+// PRODUCT SELECTION
+// ========================
+
+// A product can appear twice (e.g. in "Recomendados" and its own category)
+const highlightProduct = (value) => {
+  document.querySelectorAll(".product--selected").forEach(p => p.classList.remove("product--selected"))
+  if (!value) return
+  document.querySelectorAll(`.product[data-value="${value}"]`).forEach(p => p.classList.add("product--selected"))
+}
+
+const clearSelection = () => {
+  highlightProduct(null)
+  setSelectValue("")
+  removeData("selectedProduct")
 }
 
 // Restore previously selected product
 const savedValue = getData("selectedProduct")
-const savedItem = menuItems.find(item => item.value === savedValue)
 
-if (savedItem && itemSelect) {
-  const card = document.querySelector(`.product[data-value="${savedItem.value}"]`)
-  card?.classList.add("product--selected")
-  itemSelect.value = savedItem.value
-  itemSelect.style.color = "#333333"
+if (getProductByValue(savedValue)) {
+  highlightProduct(savedValue)
+  setSelectValue(savedValue)
 } else if (savedValue) {
   removeData("selectedProduct")   // había un dato guardado, pero no es válido
 }
 
-// Highlight today's schedule in footer
-const scheduleRows = document.querySelectorAll("footer tbody tr")
-const isWeekday = today >= 1 && today <= 5
-
-scheduleRows.forEach((row, index) => {
-  if ((index === 0 && isWeekday) || (index === 1 && !isWeekday)) {
-    row.classList.add("schedule--active")
+// Clicks on product cards (menu and merch) via event delegation
+const handleProductClick = (e) => {
+  // 1. "Agregar" button → add to cart
+  const addButton = e.target.closest("button[data-action='add']")
+  if (addButton) {
+    updateCart(addToCart(cart, addButton.dataset.value))
+    return
   }
+
+  // 2. Anywhere else on the card → select it in the form
+  const product = e.target.closest(".product")
+  if (!product) return
+
+  highlightProduct(product.dataset.value)
+  setSelectValue(product.dataset.value)
+  saveData("selectedProduct", product.dataset.value)
+}
+
+menuContainer?.addEventListener("click", handleProductClick)
+merchContainer?.addEventListener("click", handleProductClick)
+
+// Clear selection with Escape key
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.querySelector(".product--selected")) clearSelection()
 })
 
-// Form submission
-const orderForm = document.querySelector("form")
+// ========================
+// CART BUTTONS (−, +, Quitar)
+// ========================
 
-if (orderForm) {
-  orderForm.addEventListener("submit", (e) => {
-    e.preventDefault()
-
-    const formData = {
-      name: document.getElementById("full-name").value,
-      phone: document.getElementById("phone").value,
-      item: document.getElementById("item").value,
-      notes: document.getElementById("notes").value
-    }
-
-    if (!formData.item) {
-      alert("Please select a menu item")
-      return
-    }
-
-    const product = getProductByValue(formData.item)
-
-    if (!product) {
-      alert("Product not found")
-      return
-    }
-
-    const total = calculateOrderTotal(product.price, 1)
-    const formattedTotal = formatPrice(total)
-
-    // save order
-    const order = {
-      customer: formData.name,
-      phone: formData.phone,
-      product: product.name,
-      total: formattedTotal,
-      notes: formData.notes,
-      timestamp: new Date().toLocaleString()
-    }
-
-    saveData("lastOrder", order)
-
-    alert(`Order received!\n${product.name} - ${formattedTotal}\n\nWe'll call ${formData.name} at ${formData.phone} to confirm.`)
-
-    orderForm.reset()
-    document.getElementById("item").style.color = ""
-    document.querySelector(".product--selected")?.classList.remove("product--selected")
-    removeData("selectedProduct")
-    renderLastOrder()
-  })
-}
-
-// Product selection via event delegation
-const menuContainerEl = document.getElementById("menu-container")
-
-if (menuContainerEl) {
-  menuContainerEl.addEventListener("click", (e) => {
-    // 1. Did the user click an "Agregar" button?
-    const addButton = e.target.closest("button[data-action='add']")
-
-    if (addButton) {
-      updateCart(addToCart(cart, addButton.dataset.value))
-      return
-    }
-
-    // 2. Otherwise, the old behavior: select the card
-    const product = e.target.closest(".product")
-    if (!product) return
-
-    document.querySelectorAll(".product").forEach(p => {
-      p.classList.remove("product--selected")
-    })
-    product.classList.add("product--selected")
-
-    const select = document.getElementById("item")
-    if (select) {
-      select.value = product.dataset.value
-      select.style.color = "#333333"
-    }
-
-    saveData("selectedProduct", product.dataset.value)
-  })
-}
-
-// Cart buttons (−, +, Quitar) via event delegation
 const cartElement = document.getElementById("cart")
 
 if (cartElement) {
@@ -406,80 +397,38 @@ if (cartElement) {
     const button = e.target.closest("button[data-action]")
     if (!button) return
 
-        const { action, value } = button.dataset
-
-    let nextCart
-
-    switch (action) {
-      case "increase":
-        nextCart = changeQuantity(cart, value, 1)
-        break
-      case "decrease":
-        nextCart = changeQuantity(cart, value, -1)
-        break
-      case "remove":
-        nextCart = removeFromCart(cart, value)
-        break
-      default:
-        return
+    const { action, value } = button.dataset
+    const actions = {
+      increase: () => changeQuantity(cart, value, 1),
+      decrease: () => changeQuantity(cart, value, -1),
+      remove: () => removeFromCart(cart, value)
     }
+    if (!actions[action]) return
 
-    updateCart(nextCart)
+    updateCart(actions[action]())
+
     // Keep keyboard focus after the cart is redrawn
     const sameButton = document.querySelector(
       `#cart-items button[data-action="${action}"][data-value="${value}"]`
     )
-    const fallback = document.getElementById("cart-title")
-
-    if (sameButton) {
-      sameButton.focus()
-    } else if (fallback) {
-      fallback.focus()
-    }
+    ;(sameButton ?? document.getElementById("cart-title"))?.focus()
   })
 }
 
-// Clear selection with Escape key
-document.addEventListener("keydown", (e) => {
-  if (e.key !== "Escape") return
+// ========================
+// LAST ORDER
+// ========================
 
-  const selected = document.querySelector(".product--selected")
-  if (!selected) return
-
-  selected.classList.remove("product--selected")
-
-  const select = document.getElementById("item")
-  if (select) {
-    select.value = ""
-    select.style.color = ""
-  }
-
-  removeData("selectedProduct")
-})
-
-// Hamburger menu
-const menuToggle = document.getElementById("menu-toggle")
-const navMenu = document.querySelector("nav")
-
-if (menuToggle && navMenu) {
-  menuToggle.addEventListener("click", () => {
-    navMenu.classList.toggle("nav--open")
-  })
-
-  // Close menu when a nav link is clicked
-  navMenu.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", () => {
-      navMenu.classList.remove("nav--open")
-    })
-  })
-}
-
-
-// Show last order if exists
 const renderLastOrder = () => {
   const lastOrder = getData("lastOrder")
   const heading = document.querySelector("#order h2")
-  if (!lastOrder?.product || !lastOrder?.total || !heading) return
+  if (!heading || !lastOrder?.total) return
+
+  // Supports the current format (items[]) and the old one (product)
+  const items = Array.isArray(lastOrder.items)
+    ? lastOrder.items.filter(i => typeof i === "string")
+    : [lastOrder.product].filter(Boolean)
+  if (!items.length) return
 
   document.querySelector(".last-order")?.remove()
 
@@ -488,15 +437,78 @@ const renderLastOrder = () => {
 
   const summary = document.createElement("p")
   const strong = document.createElement("strong")
-  strong.textContent = lastOrder.product
-  summary.append("Your last order: ", strong, ` — ${lastOrder.total}`)
+  strong.textContent = items.join(", ")
+  summary.append("Tu último pedido: ", strong, ` — ${lastOrder.total}`)
 
   const time = document.createElement("p")
   time.className = "last-order__time"
-  time.textContent = `Ordered on ${lastOrder.timestamp}`
+  time.textContent = `Realizado el ${lastOrder.timestamp}`
 
   box.append(summary, time)
   heading.after(box)
 }
 
 renderLastOrder()
+
+// ========================
+// FORM SUBMISSION
+// ========================
+
+const orderForm = document.querySelector("#order form")
+
+if (orderForm) {
+  orderForm.addEventListener("submit", (e) => {
+    e.preventDefault()
+
+    const name = document.getElementById("full-name").value.trim()
+    const phone = document.getElementById("phone").value.trim()
+    const notes = document.getElementById("notes").value.trim()
+    const selected = itemSelect?.value
+
+    // The order is the cart, plus the product chosen in the select if it isn't already there
+    const orderCart = selected && !cart.some(line => line.value === selected)
+      ? addToCart(cart, selected)
+      : cart
+
+    if (orderCart.length === 0) {
+      alert("Agrega al menos un producto a tu pedido.")
+      return
+    }
+
+    const items = orderCart
+      .map(({ value, quantity }) => {
+        const product = getProductByValue(value)
+        return product ? `${quantity}x ${product.name}` : null
+      })
+      .filter(Boolean)
+    const total = formatPrice(getCartTotal(orderCart, catalog))
+
+    saveData("lastOrder", {
+      customer: name,
+      phone,
+      items,
+      total,
+      notes,
+      timestamp: new Date().toLocaleString("es-VE")
+    })
+
+    alert(`¡Pedido recibido!\n\n${items.join("\n")}\nTotal: ${total}\n\nTe llamaremos al ${phone} para confirmar, ${name}.`)
+
+    orderForm.reset()
+    clearSelection()
+    updateCart([])
+    renderLastOrder()
+  })
+}
+
+// ========================
+// FOOTER: highlight today's schedule
+// ========================
+
+const isWeekday = today >= 1 && today <= 5
+
+document.querySelectorAll("footer tbody tr").forEach((row, index) => {
+  if ((index === 0 && isWeekday) || (index === 1 && !isWeekday)) {
+    row.classList.add("schedule--active")
+  }
+})

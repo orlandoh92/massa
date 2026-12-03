@@ -3,8 +3,9 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>NOSH - Más que solo comida.</title>
-        <meta name="description" content="NOSH es un spot de comida rápida en Caracas. Burgers, hot dogs y más en un ambiente relajado y urbano.">
+        <title>MASSA - Pizza artesanal.</title>
+        <meta name="description" content="MASSA es una pizzería artesanal en Caracas. Masa madre, horno de piedra, pastas, risottos, merch oficial y hasta un videojuego de la marca.">
+        <meta name="theme-color" content="#1a1a1a">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
@@ -14,18 +15,20 @@
         <!-- HEADER — Nombre del local y navegación principal -->
         <header>
             <div class="header-brand">
-                <h1>NOSH</h1>
-                <p>Más que solo comida.</p>
+                <h1>MASSA</h1>
+                <p>Pizza artesanal</p>
                 <span id="business-status"></span>
             </div>
-            <button id="menu-toggle" aria-label="Toggle navigation menu">
+            <button id="menu-toggle" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="main-nav">
                 <span></span>
                 <span></span>
                 <span></span>
             </button>
-            <nav>
-                <a href="#menu">Menu</a>
-                <a href="#about-us">Sobre nosotros</a>
+            <nav id="main-nav">
+                <a href="#menu">Menú</a>
+                <a href="#merch">Merch</a>
+                <a href="#game">Juego</a>
+                <a href="#about-us">Nosotros</a>
                 <a href="#order">Pedido</a>
                 <a href="#contact">Contacto</a>
             </nav>
@@ -34,38 +37,69 @@
         <main>
             <!-- HERO — Frase de bienvenida y llamada a la acción -->
             <section id="hero">
-                <h2>Sabor indiscutible</h2>
-                <p>Burgers, Hot Dogs y mas. El lugar donde la buena comida se disfruta en tiempo de calidad.</p>
-                <a href="#menu">Ver menu</a>    
+                <h2>Pizza de verdad</h2>
+                <p>Masa madre fermentada 48 horas, horno de piedra y ingredientes frescos. Pizzas, pastas y mucho más.</p>
+                <a href="#menu">Ver menú</a>
             </section>
-            
-            <!-- MENU — Catálogo de productos por categoría -->  
+
+            <!-- MENU — Catálogo de productos dividido en pestañas por categoría (lo genera script.js) -->
             <section id="menu">
                 <h2>Nuestro Menú</h2>
+                <p class="section-intro">Todas nuestras pizzas se hornean en horno de piedra a 450 °C. Elige una categoría:</p>
                 <div id="menu-container"></div>
             </section>
-            
+
+            <!-- MERCH — Productos oficiales de la marca (los genera script.js) -->
+            <section id="merch">
+                <h2>Merch MASSA</h2>
+                <p class="section-intro">Lleva la marca contigo. Agrégalo a tu pedido o cómpralo directamente en el local.</p>
+                <div id="merch-container" class="merch-grid"></div>
+            </section>
+
+            <!-- GAME — Enlace al videojuego oficial de la marca -->
+            <section id="game">
+                <div class="game-inner">
+                    <div class="game-text">
+                        <span class="game-eyebrow">Videojuego oficial</span>
+                        <h2>Juega con MASSA</h2>
+                        <p>Nuestro sabor ahora también se juega. Entra al videojuego oficial de MASSA,
+                        supera tu récord y compártelo con tus amigos.</p>
+                        <!-- La URL se configura en data.js → business.links.game -->
+                        <a id="game-link" class="game-cta" href="#game" target="_blank" rel="noopener">
+                            <span aria-hidden="true">▶</span> <span class="game-cta__label">Jugar ahora</span>
+                        </a>
+                    </div>
+                    <div class="game-visual" aria-hidden="true">
+                        <span class="game-visual__score">SCORE 004200</span>
+                        <span class="game-visual__lives">♥ ♥ ♥</span>
+                        <span class="game-visual__pizza">🍕</span>
+                        <span class="game-visual__start">PRESS START</span>
+                    </div>
+                </div>
+            </section>
+
             <!-- ABOUT — Historia y propuesta de valor del local -->
             <section id="about-us">
                 <div class="about-inner">
-                    <h2>¿Qué es NOSH?</h2>
+                    <h2>¿Qué es MASSA?</h2>
                     <div class="about-text">
-                        <p>NOSH no es un restaurante. Es un spot. Un lugar donde la música 
-                        es ambiente, la comida es auténtica y no hay dresscode.</p>
-                        <p>Nacimos con una idea simple: <strong>buena comida sin 
-                        complicaciones</strong>. Sin reservas, sin menús de cuatro páginas. 
-                        Solo tú, la experiencia y nosotros.</p>
+                        <p>MASSA nació de una obsesión: la masa. La nuestra es de masa madre,
+                        fermenta durante 48 horas y se hornea en piedra a 450 °C. Por eso es
+                        ligera, crujiente por fuera y suave por dentro.</p>
+                        <p>Creemos en <strong>pocas cosas bien hechas</strong>: ingredientes
+                        frescos, recetas italianas con acento caraqueño y un lugar donde
+                        se viene a pasarla bien, sin dresscode y sin apuros.</p>
                     </div>
                     <ul>
-                        <li>Ambiente relajado y urbano</li>
+                        <li>Masa madre con 48 horas de fermentación</li>
+                        <li>Horno de piedra a 450 °C</li>
                         <li>Ingredientes frescos todos los días</li>
                         <li>Música en vivo los fines de semana</li>
-                        <li>Pedidos en mostrador — rápido y sin vueltas</li>
                     </ul>
                 </div>
             </section>
 
-            <!-- ORDER FORM — Formulario de pedido en línea -->
+            <!-- ORDER FORM — Carrito y formulario de pedido en línea -->
             <section id="order">
                 <h2>Haz tu pedido</h2>
 
@@ -75,7 +109,7 @@
                     <ul class="cart__items" id="cart-items"></ul>
 
                     <p class="cart__empty" id="cart-empty">
-                        Tu pedido está vacío. Agrega productos desde el menú.
+                        Tu pedido está vacío. Agrega productos desde el menú o el merch.
                     </p>
 
                     <p class="cart__total" aria-live="polite">
@@ -85,14 +119,14 @@
 
                 <form action="#" method="POST">
                     <label for="full-name">Nombre y Apellido</label>
-                    <input type="text" id="full-name" name="full-name" placeholder="Como te llamamos?" required>
+                    <input type="text" id="full-name" name="full-name" placeholder="¿Cómo te llamamos?" autocomplete="name" required>
 
                     <label for="phone">Teléfono</label>
-                    <input type="tel" id="phone" name="phone" placeholder="Tu número de contacto" required>
+                    <input type="tel" id="phone" name="phone" placeholder="Tu número de contacto" autocomplete="tel" required>
 
-                    <label for="item">Que quieres pedir?</label>
+                    <label for="item">¿Algo más? (opcional)</label>
                     <select id="item" name="item">
-                        <option value="" disabled selected>Elige tu plato</option>
+                        <option value="" selected>Elige un producto para sumarlo</option>
                     </select>
 
                     <label for="notes">Notas especiales</label>
@@ -118,7 +152,7 @@
                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d125452.38659047546!2d-67.03206!3d10.48801!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8c2a58adcd824807%3A0x9f8fefb4c2f1e7b!2sCaracas%2C+Venezuela!5e0!3m2!1ses!2sve!4v1620000000000!5m2!1ses!2sve"
                     width="400"
                     height="250"
-                    title="Ubicacion de NOSH en Caracas"
+                    title="Ubicación de MASSA en Caracas"
                     allowfullscreen
                     loading="lazy">
                 </iframe>
@@ -129,7 +163,7 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Dia</th>
+                            <th>Día</th>
                             <th>Apertura</th>
                             <th>Cierre</th>
                         </tr>
@@ -141,26 +175,26 @@
                             <td>11:00pm</td>
                         </tr>
                         <tr>
-                            <td>Sabados y domingos</td>
+                            <td>Sábados y domingos</td>
                             <td>11:00am</td>
                             <td>2:00am</td>
                         </tr>
                     </tbody>
                 </table>
-            </section> 
-
-            <section>
-            <h3>Síguenos</h3>
-            <a href="https://instagram.com" target="_blank" rel="noopener"
-                aria-label="Síguenos en Instagram — abre en nueva pestaña">Instagram</a>
-            <a href="https://tiktok.com" target="_blank" rel="noopener"
-                aria-label="Síguenos en Tiktok — abre en nueva pestaña">Tiktok</a>
             </section>
 
-            <p>© 2026 NOSH. Todos los derechos reservados.</p>
+            <section>
+                <h3>Síguenos</h3>
+                <a href="https://instagram.com" target="_blank" rel="noopener"
+                    aria-label="Síguenos en Instagram — abre en nueva pestaña">Instagram</a>
+                <a href="https://tiktok.com" target="_blank" rel="noopener"
+                    aria-label="Síguenos en TikTok — abre en nueva pestaña">TikTok</a>
+            </section>
+
+            <p>© 2026 MASSA. Todos los derechos reservados.</p>
         </footer>
 
         <script type="module" src="script.js"></script>
-        
+
     </body>
 </html>
