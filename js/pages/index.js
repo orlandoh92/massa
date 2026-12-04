@@ -44,6 +44,12 @@ const bolivares = (usd) => {
   const rate = Number(settings.exchangeRate) || 0
   return rate ? `Bs ${(usd * rate).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : ""
 }
+// La tasa BCV trabaja en segundo plano: no se muestra en la portada,
+// solo al momento de pedir y pagar (total en Bs, Pago móvil, efectivo y confirmación)
+const rateText = () => {
+  const rate = Number(settings.exchangeRate) || 0
+  return rate ? `tasa BCV ${rate.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : ""
+}
 const hour12 = (hhmm) => {
   if (hhmm === "00:00") return "12 de la noche"
   const [h, m] = hhmm.split(":").map(Number)
@@ -139,7 +145,6 @@ const renderHero = () => {
 
   const chips = [
     `🛵 Delivery ${formatPrice(settings.deliveryFee)} · 🥡 Pick-Up · 🍽 En el local`,
-    settings.exchangeRate ? `💱 Tasa BCV ${Number(settings.exchangeRate).toLocaleString("es-VE", { minimumFractionDigits: 2 })} (demo)` : "",
     !settings.ordersOpen ? "⏸ Pedidos en línea pausados por un momento" : ""
   ].filter(Boolean)
   $("hero-chips").innerHTML = chips.map(c => `<li>${escapeHTML(c)}</li>`).join("")
@@ -560,7 +565,7 @@ const renderCart = () => {
   ].filter(Boolean) : []
   $("cart-totals").innerHTML = `
     ${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}
-    <div class="cart__total"><dt>Total</dt><dd><strong>${formatPrice(total)}</strong>${bolivares(total) ? `<small>${bolivares(total)}</small>` : ""}</dd></div>`
+    <div class="cart__total"><dt>Total</dt><dd><strong>${formatPrice(total)}</strong>${bolivares(total) ? `<small>${bolivares(total)} · ${rateText()}</small>` : ""}</dd></div>`
 
   const units = countUnits(cart)
   $("order-bar").hidden = !units || orderInView
@@ -637,7 +642,8 @@ const renderPayDetails = () => {
   $("pay-details").innerHTML = `
     ${info.length ? `<dl class="pay-info">${info.map(([k, v]) => `
       <div><dt>${escapeHTML(k)}</dt><dd><b>${escapeHTML(v)}</b> <button type="button" class="copy" data-copy="${escapeHTML(v)}">Copiar</button></dd></div>`).join("")}
-      ${selectedPayment === "pago-movil" && bolivares(total) ? `<div><dt>Monto</dt><dd><b>${bolivares(total)}</b></dd></div>` : ""}
+      ${selectedPayment === "pago-movil" && bolivares(total) ? `<div><dt>Monto</dt><dd><b>${bolivares(total)}</b> <button type="button" class="copy" data-copy="${(total * settings.exchangeRate).toFixed(2).replace(".", ",")}">Copiar</button></dd></div>
+        <div><dt>Tasa BCV</dt><dd>${rateText().replace("tasa BCV ", "")} Bs/$</dd></div>` : ""}
       ${["zelle", "binance"].includes(selectedPayment) && total ? `<div><dt>Monto</dt><dd><b>${formatPrice(total)}</b></dd></div>` : ""}
     </dl><p class="demo-note">Demo: datos de pago de ejemplo.</p>` : ""}
     ${method?.needsRef ? `
@@ -645,6 +651,7 @@ const renderPayDetails = () => {
       <input id="pay-ref" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" value="${escapeHTML(ref)}" placeholder="1234">` : ""}
     ${method?.needsCashPhoto ? `
       <div class="cash-photo">
+        ${bolivares(total) ? `<p class="form-hint">Si pagas en bolívares: <b>${bolivares(total)}</b> (${rateText()}).</p>` : ""}
         <p class="form-hint">📸 Tómale una foto al billete o billetes con que vas a pagar, así te llevamos el vuelto justo.</p>
         <label class="cash-photo__button ${cashPhoto ? "has-photo" : ""}" ${cashPhoto ? `style="background-image:url('${cashPhoto}')"` : ""}>
           <input type="file" accept="image/*" capture="environment" data-cash-photo class="sr-only">
@@ -822,6 +829,7 @@ const renderConfirmation = () => {
         ${order.packaging ? `<li><span>Empaque</span><span>${formatPrice(order.packaging)}</span></li>` : ""}
         ${order.stampDiscount ? `<li><span>🎁 Cena gratis</span><span>−${formatPrice(order.stampDiscount)}</span></li>` : ""}
         <li class="confirmation__total"><span>Total</span><span>${formatPrice(order.total)}</span></li>
+        ${bolivares(order.total) ? `<li class="confirmation__bs"><span>${rateText()}</span><span>${bolivares(order.total)}</span></li>` : ""}
       </ul>
       <p class="confirmation__payment">${escapeHTML(paymentText(order))}</p>
       <p class="demo-note">Demo: en la versión real aquí también puedes mandarnos el comprobante por WhatsApp. Abre la <a href="caja.html" target="_blank" rel="noopener">caja</a> y la <a href="cocina.html" target="_blank" rel="noopener">cocina</a> para ver cómo avanza.</p>
