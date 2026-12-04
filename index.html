@@ -3,21 +3,37 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>MASSA - Pizza artesanal.</title>
-        <meta name="description" content="MASSA es una pizzería artesanal en Caracas. Masa madre, horno de piedra, pastas, risottos, merch oficial y hasta un videojuego de la marca.">
-        <meta name="theme-color" content="#1a1a1a">
+        <title>Massa Pizzería · Pizzas napolitanas de masa madre</title>
+        <meta name="description" content="Massa Pizzería: pizzas napolitanas de masa madre en Portuguesa. Pide en línea: delivery, pick-up o en el local. Reserva tu mesa y suma sellos.">
+        <meta name="theme-color" content="#0b0b0b">
+        <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%95%3C/text%3E%3C/svg%3E">
+        <!-- DEMO: que los buscadores no indexen esta versión (quitar en producción) -->
+        <meta name="robots" content="noindex, nofollow">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="styles.css">
+        <link rel="stylesheet" href="css/styles.css">
+        <link rel="stylesheet" href="css/theme.css">
     </head>
     <body>
-        <!-- HEADER — Nombre del local y navegación principal -->
+        <a class="skip-link" href="#menu">Saltar a la carta</a>
+
+        <!-- DEMO BANNER — Avisa que es una demo (quitar en producción) -->
+        <div class="demo-banner" role="note" id="demo-banner">
+            <strong>Demo</strong>
+            <span>Los pedidos son simulados: no llegan al local ni se cobra nada.</span>
+            <a href="caja.html" target="_blank" rel="noopener">Caja ↗</a>
+            <a href="cocina.html" target="_blank" rel="noopener">Cocina ↗</a>
+            <a href="mesero.html" target="_blank" rel="noopener">Mesero ↗</a>
+            <a href="admin.html" target="_blank" rel="noopener">Admin ↗</a>
+        </div>
+
+        <!-- HEADER — Marca, estado del local y navegación -->
         <header>
             <div class="header-brand">
-                <h1>MASSA</h1>
-                <p>Pizza artesanal</p>
-                <span id="business-status"></span>
+                <h1><a href="#hero" class="brand-link"><img class="brand-logo" src="assets/img/massa-logo-640.png" alt="Massa" width="640" height="261"></a></h1>
+                <p>Pizzería</p>
+                <span id="business-status" class="status-chip"></span>
             </div>
             <button id="menu-toggle" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="main-nav">
                 <span></span>
@@ -25,45 +41,85 @@
                 <span></span>
             </button>
             <nav id="main-nav">
-                <a href="#menu">Menú</a>
+                <a href="#menu">Carta</a>
                 <a href="#merch">Merch</a>
+                <a href="#sellos">Sellos</a>
+                <a href="#reservar">Reservar</a>
+                <a href="#stickers">Stickers</a>
                 <a href="#game">Juego</a>
-                <a href="#about-us">Nosotros</a>
-                <a href="#order">Pedido</a>
                 <a href="#contact">Contacto</a>
             </nav>
         </header>
-        <!-- MAIN — Contenido principal de la pagina -->
+
         <main>
-            <!-- HERO — Frase de bienvenida y llamada a la acción -->
+            <!-- HERO — Bienvenida, acciones principales y avisos del día -->
             <section id="hero">
-                <h2>Pizza de verdad</h2>
-                <p>Masa madre fermentada 48 horas, horno de piedra y ingredientes frescos. Pizzas, pastas y mucho más.</p>
-                <a href="#menu">Ver menú</a>
+                <p class="hero__season" id="hero-season" hidden>🎄 ¡Feliz Navidad de parte de Massa! Prueba la edición navideña</p>
+                <img class="hero__logo" src="assets/img/massa-logo-640.png" alt="Massa" width="640" height="261">
+                <!-- Saludo según la hora (y con el nombre si ya pidió antes): lo pone script.js -->
+                <h2 id="hero-greeting">¡Bienvenido a Massa!</h2>
+                <p class="hero__lead">Pizzas napolitanas de masa madre · Pide aquí y te lo llevamos o lo buscas.</p>
+                <div class="hero__actions">
+                    <a href="#menu" class="btn-primary" id="cta-order">🍕 Pedir ahora</a>
+                    <button type="button" class="btn-secondary" data-open="reservation">📅 Reservar mesa</button>
+                </div>
+                <ul class="hero__chips" id="hero-chips" aria-label="Información del día"></ul>
+                <div class="promos" id="promos" hidden></div>
             </section>
 
-            <!-- MENU — Catálogo de productos dividido en pestañas por categoría (lo genera script.js) -->
+            <!-- VENTAJAS -->
+            <section id="perks" aria-label="Por qué Massa">
+                <ul class="perks" id="perks-list"></ul>
+            </section>
+
+            <!-- CARTA — La genera script.js a partir de data.js y de los ajustes de /admin -->
             <section id="menu">
-                <h2>Nuestro Menú</h2>
-                <p class="section-intro">Todas nuestras pizzas se hornean en horno de piedra a 450 °C. Elige una categoría:</p>
+                <h2>Nuestra carta</h2>
+                <p class="section-intro">Toca un producto para elegir tamaño, extras y notas.</p>
+                <div id="repeat-order"></div>
+                <div class="menu-search">
+                    <label class="sr-only" for="menu-search">Buscar en la carta</label>
+                    <input type="search" id="menu-search" placeholder="Busca una pizza, pasta, bebida…" autocomplete="off">
+                </div>
+                <p class="menu-search__empty" id="search-empty" hidden>No encontramos eso en la carta 🍕</p>
                 <div id="menu-container"></div>
             </section>
 
-            <!-- MERCH — Productos oficiales de la marca (los genera script.js) -->
+            <!-- TARJETA DE SELLOS -->
+            <section id="sellos">
+                <div class="stamps-promo">
+                    <div>
+                        <span class="eyebrow">🎟 Tarjeta de sellos</span>
+                        <h2>9 compras y la 10ª va por la casa</h2>
+                        <p id="stamps-rules"></p>
+                        <button type="button" class="btn-primary" data-open="stamps">Ver mis sellos</button>
+                    </div>
+                    <div class="stamp-card stamp-card--demo" aria-hidden="true" id="stamps-preview"></div>
+                </div>
+            </section>
+
+            <!-- MERCH -->
             <section id="merch">
-                <h2>Merch MASSA</h2>
-                <p class="section-intro">Lleva la marca contigo. Agrégalo a tu pedido o cómpralo directamente en el local.</p>
+                <h2>Merch Massa</h2>
+                <p class="section-intro">Lleva la marca contigo. Agrégalo a tu pedido o cómpralo en el local.</p>
                 <div id="merch-container" class="merch-grid"></div>
             </section>
 
-            <!-- GAME — Enlace al videojuego oficial de la marca -->
+            <!-- STICKERS — Calcomanías que el restaurante regala en la sede -->
+            <section id="stickers">
+                <h2>Colecciona los stickers</h2>
+                <p class="section-intro">Cada vez que vienes a la sede te regalamos un sticker. ¡Pídelo al mesero y completa la colección!</p>
+                <ul class="sticker-grid" id="sticker-grid"></ul>
+                <p class="demo-note">Demo: ilustraciones de ejemplo. Aquí van las fotos de los stickers reales.</p>
+            </section>
+
+            <!-- JUEGO — Massa Skate -->
             <section id="game">
                 <div class="game-inner">
                     <div class="game-text">
                         <span class="game-eyebrow">Videojuego oficial</span>
-                        <h2>Juega con MASSA</h2>
-                        <p>Nuestro sabor ahora también se juega. Entra al videojuego oficial de MASSA,
-                        supera tu récord y compártelo con tus amigos.</p>
+                        <h2>Massa Skate</h2>
+                        <p>Nuestro sabor ahora también se juega. Entra, supera tu récord y compártelo con tus amigos.</p>
                         <!-- La URL se configura en data.js → business.links.game -->
                         <a id="game-link" class="game-cta" href="#game" target="_blank" rel="noopener">
                             <span aria-hidden="true">▶</span> <span class="game-cta__label">Jugar ahora</span>
@@ -72,129 +128,153 @@
                     <div class="game-visual" aria-hidden="true">
                         <span class="game-visual__score">SCORE 004200</span>
                         <span class="game-visual__lives">♥ ♥ ♥</span>
-                        <span class="game-visual__pizza">🍕</span>
+                        <span class="game-visual__pizza">🛹</span>
                         <span class="game-visual__start">PRESS START</span>
                     </div>
                 </div>
             </section>
 
-            <!-- ABOUT — Historia y propuesta de valor del local -->
-            <section id="about-us">
-                <div class="about-inner">
-                    <h2>¿Qué es MASSA?</h2>
-                    <div class="about-text">
-                        <p>MASSA nació de una obsesión: la masa. La nuestra es de masa madre,
-                        fermenta durante 48 horas y se hornea en piedra a 450 °C. Por eso es
-                        ligera, crujiente por fuera y suave por dentro.</p>
-                        <p>Creemos en <strong>pocas cosas bien hechas</strong>: ingredientes
-                        frescos, recetas italianas con acento caraqueño y un lugar donde
-                        se viene a pasarla bien, sin dresscode y sin apuros.</p>
-                    </div>
-                    <ul>
-                        <li>Masa madre con 48 horas de fermentación</li>
-                        <li>Horno de piedra a 450 °C</li>
-                        <li>Ingredientes frescos todos los días</li>
-                        <li>Música en vivo los fines de semana</li>
-                    </ul>
+            <!-- RESERVAR -->
+            <section id="reservar">
+                <div class="reserve-promo">
+                    <h2>¿Vienen a comer?</h2>
+                    <p>Reserva tu mesa en un minuto. Te confirmamos por WhatsApp.</p>
+                    <button type="button" class="btn-primary" data-open="reservation">📅 Reservar mesa</button>
                 </div>
             </section>
 
-            <!-- ORDER FORM — Carrito y formulario de pedido en línea -->
+            <!-- PEDIDO — Carrito y formulario -->
             <section id="order">
-                <h2>Haz tu pedido</h2>
+                <h2>Tu pedido</h2>
+                <div class="order-layout">
+                    <div class="cart" id="cart">
+                        <h3 id="cart-title" tabindex="-1">Mi pedido</h3>
+                        <ul class="cart__items" id="cart-items"></ul>
+                        <p class="cart__empty" id="cart-empty">Tu pedido está vacío. Toca algo rico de la carta 🍕</p>
+                        <dl class="cart__totals" id="cart-totals" aria-live="polite"></dl>
+                    </div>
 
-                <div class="cart" id="cart">
-                    <h3 id="cart-title" tabindex="-1">Mi pedido</h3>
+                    <form id="order-form" action="#" method="POST">
+                        <p class="closed-notice" id="closed-notice" hidden></p>
 
-                    <ul class="cart__items" id="cart-items"></ul>
+                        <fieldset class="choice-group choice-group--3">
+                            <legend>¿Cómo lo quieres?</legend>
+                            <label class="choice">
+                                <input type="radio" name="fulfillment" value="delivery" checked>
+                                <span class="choice__icon" aria-hidden="true">🛵</span>
+                                <span class="choice__title">Delivery</span>
+                                <span class="choice__hint" id="delivery-hint">Te lo llevamos</span>
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="fulfillment" value="pickup">
+                                <span class="choice__icon" aria-hidden="true">🥡</span>
+                                <span class="choice__title">Pick-Up</span>
+                                <span class="choice__hint">Pasas a buscarlo</span>
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="fulfillment" value="mesa">
+                                <span class="choice__icon" aria-hidden="true">🍽</span>
+                                <span class="choice__title">En el local</span>
+                                <span class="choice__hint">Te lo llevamos a la mesa</span>
+                            </label>
+                        </fieldset>
 
-                    <p class="cart__empty" id="cart-empty">
-                        Tu pedido está vacío. Agrega productos desde el menú o el merch.
-                    </p>
+                        <label for="full-name">Tu nombre</label>
+                        <input type="text" id="full-name" name="full-name" placeholder="¿Cómo te llamamos?" autocomplete="name" maxlength="60" required>
 
-                    <p class="cart__total" aria-live="polite">
-                        Total: <strong id="cart-total">$0.00</strong>
-                    </p>
+                        <label for="phone" id="phone-label">Teléfono</label>
+                        <input type="tel" id="phone" name="phone" placeholder="0414-1234567" autocomplete="tel" inputmode="tel" maxlength="30" required>
+
+                        <!-- Tarjeta de sellos (se muestra al escribir el teléfono) -->
+                        <div class="stamp-box" id="stamp-box" hidden></div>
+
+                        <!-- Solo con delivery -->
+                        <fieldset class="order-fields" id="delivery-fields">
+                            <label for="address">¿Para dónde?</label>
+                            <textarea id="address" name="address" rows="2" placeholder="Dirección, sector o punto de referencia" autocomplete="street-address" maxlength="200" required></textarea>
+                            <button type="button" class="btn-location" id="location-button">📍 Agregar mi ubicación</button>
+                            <p class="form-hint" id="delivery-note"></p>
+                        </fieldset>
+
+                        <!-- Solo con pick-up -->
+                        <fieldset class="order-fields" id="pickup-fields" hidden disabled>
+                            <label for="pickup-time">¿Cuándo pasas a buscarlo?</label>
+                            <select id="pickup-time" name="pickup-time">
+                                <option value="Lo antes posible">Lo antes posible (~30 min)</option>
+                            </select>
+                        </fieldset>
+
+                        <!-- Solo en el local -->
+                        <fieldset class="order-fields" id="mesa-fields" hidden disabled>
+                            <label for="mesa">Número de mesa</label>
+                            <input type="number" id="mesa" name="mesa" min="1" max="99" inputmode="numeric" placeholder="Está en tu mesa" required>
+                            <p class="form-hint">Pagas en la caja cuando quieras.</p>
+                        </fieldset>
+
+                        <!-- Forma de pago (no aplica en el local) -->
+                        <fieldset class="order-fields" id="payment-fields">
+                            <legend class="field-legend">Forma de pago</legend>
+                            <div class="pay-options" id="pay-options"></div>
+                            <div class="pay-details" id="pay-details"></div>
+                            <p class="form-hint form-hint--accent">No pagas ahora: la caja confirma tu pedido y el pago.</p>
+                        </fieldset>
+
+                        <label for="notes">Notas para la cocina (opcional)</label>
+                        <textarea id="notes" name="notes" rows="2" maxlength="300" placeholder="Timbre dañado, sin servilletas…"></textarea>
+
+                        <p class="form-error" id="order-error" role="alert" hidden></p>
+
+                        <button type="submit" id="submit-order">Completar pedido</button>
+                    </form>
                 </div>
-
-                <form action="#" method="POST">
-                    <label for="full-name">Nombre y Apellido</label>
-                    <input type="text" id="full-name" name="full-name" placeholder="¿Cómo te llamamos?" autocomplete="name" required>
-
-                    <label for="phone">Teléfono</label>
-                    <input type="tel" id="phone" name="phone" placeholder="Tu número de contacto" autocomplete="tel" required>
-
-                    <label for="item">¿Algo más? (opcional)</label>
-                    <select id="item" name="item">
-                        <option value="" selected>Elige un producto para sumarlo</option>
-                    </select>
-
-                    <label for="notes">Notas especiales</label>
-                    <textarea id="notes" name="notes" rows="3" placeholder="Sin cebolla, extra queso..."></textarea>
-
-                    <label>
-                        <input type="checkbox" name="terms" required>
-                        Acepto que me llamen para confirmar el pedido
-                    </label>
-                    <button type="submit">Hacer pedido</button>
-                </form>
             </section>
         </main>
 
-        <!-- FOOTER — Ubicación, horario, redes y copyright -->
+        <!-- FOOTER -->
         <footer id="contact">
-            <h2>Ubícanos</h2>
+            <h2><img class="footer-logo" src="assets/img/massa-logo-640.png" alt="Massa" width="640" height="261" loading="lazy"><span class="sr-only"> Pizzería</span></h2>
 
             <section>
-                <h3>Ubicación</h3>
-                <p>Av. Principal, Local 4, Caracas, Venezuela.</p>
-                <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d125452.38659047546!2d-67.03206!3d10.48801!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8c2a58adcd824807%3A0x9f8fefb4c2f1e7b!2sCaracas%2C+Venezuela!5e0!3m2!1ses!2sve!4v1620000000000!5m2!1ses!2sve"
-                    width="400"
-                    height="250"
-                    title="Ubicación de MASSA en Caracas"
-                    allowfullscreen
-                    loading="lazy">
-                </iframe>
+                <h3>Ubícanos</h3>
+                <p id="footer-region"></p>
+                <!-- El mapa usa business.mapQuery (data.js); lo pone script.js -->
+                <iframe id="footer-map" class="footer-map" title="Mapa de la ubicación de Massa Pizzería"
+                    width="400" height="220" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                <a id="footer-map-link" target="_blank" rel="noopener">📍 Abrir en Google Maps</a>
+                <p class="footer-slogan" id="footer-slogan"></p>
+                <button type="button" class="footer-share" id="share-button">📤 Compartir la carta</button>
             </section>
 
             <section>
                 <h3>Horario</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Día</th>
-                            <th>Apertura</th>
-                            <th>Cierre</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Lunes a viernes</td>
-                            <td>11:00am</td>
-                            <td>11:00pm</td>
-                        </tr>
-                        <tr>
-                            <td>Sábados y domingos</td>
-                            <td>11:00am</td>
-                            <td>2:00am</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <dl class="schedule" id="schedule"></dl>
             </section>
 
             <section>
-                <h3>Síguenos</h3>
-                <a href="https://instagram.com" target="_blank" rel="noopener"
-                    aria-label="Síguenos en Instagram — abre en nueva pestaña">Instagram</a>
-                <a href="https://tiktok.com" target="_blank" rel="noopener"
-                    aria-label="Síguenos en TikTok — abre en nueva pestaña">TikTok</a>
+                <h3>Escríbenos</h3>
+                <a id="footer-whatsapp" target="_blank" rel="noopener"></a>
+                <a id="footer-instagram" target="_blank" rel="noopener"></a>
+                <a href="#game">🕹️ Massa Skate</a>
             </section>
 
-            <p>© 2026 MASSA. Todos los derechos reservados.</p>
+            <p>© 2026 Massa Pizzería. Todos los derechos reservados.</p>
         </footer>
 
-        <script type="module" src="script.js"></script>
+        <!-- Barra fija del pedido (teléfono) -->
+        <a class="order-bar" id="order-bar" href="#order" hidden>
+            <span class="order-bar__count" id="order-bar-count">0</span>
+            <span>Ver mi pedido</span>
+            <strong id="order-bar-total">$0</strong>
+        </a>
 
+        <!-- Ventana reutilizable: producto, sellos, reservas, confirmación, reseña -->
+        <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+            <button type="button" class="sheet__close" id="sheet-close" aria-label="Cerrar">✕</button>
+            <div class="sheet__body" id="sheet-body"></div>
+        </dialog>
+
+        <div class="toast-site" id="toast" role="status" hidden></div>
+
+        <script type="module" src="js/pages/index.js"></script>
     </body>
 </html>

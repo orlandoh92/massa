@@ -1,0 +1,12 @@
+# Archivos de ejemplo del sitio actual de Massa (temporal.html, temporal.json, fotos.json).
+# Se usaron solo como referencia para la demo: no se suben al repositorio.
+referencia/
+
+# Sistema operativo y editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+
+# Dependencias (por si algún día se usa npm)
+node_modules/
