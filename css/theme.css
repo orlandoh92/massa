@@ -1,0 +1,83 @@
+/* theme.css — Temas de temporada (Navidad) y el interruptor de la demo.
+   Lo cargan el sitio y todos los paneles. Todo se activa con html.tema-navidad */
+
+/* Interruptor de la demo (va dentro del aviso "Demo") */
+.season-toggle {
+    padding: 0.15rem 0.7rem;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.season-toggle[aria-pressed="true"] {
+    background-color: #b3261e;
+    border-color: #b3261e;
+    color: #fff;
+}
+
+.season-toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+/* Nieve: solo decorativa, no se puede tocar, se apaga con "reducir movimiento" (desde theme.js) */
+.nieve {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.nieve i {
+    position: absolute;
+    top: -2rem;
+    font-size: var(--s);
+    font-style: normal;
+    color: rgba(255, 255, 255, 0.85);
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+    animation: nevar var(--d) linear var(--r) infinite;
+}
+
+@keyframes nevar {
+    to { transform: translate(var(--x), 110vh) rotate(360deg); }
+}
+
+/* ===== NAVIDAD: colores ===== */
+
+html.tema-navidad {
+    --xmas-red: #c8312b;
+    --xmas-red-dark: #9e211c;
+    --xmas-green: #1f7a46;
+    --xmas-gold: #e7bb10;
+}
+
+/* Guirnalda de luces bajo la barra (sitio y paneles) */
+html.tema-navidad header::after,
+html.tema-navidad .panel-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -7px;
+    height: 10px;
+    pointer-events: none;
+    background:
+        radial-gradient(circle, #ff4d4d 0 3px, transparent 3.5px) 0 0 / 48px 10px,
+        radial-gradient(circle, #ffd84d 0 3px, transparent 3.5px) 16px 0 / 48px 10px,
+        radial-gradient(circle, #4dff88 0 3px, transparent 3.5px) 32px 0 / 48px 10px;
+    animation: luces 1.6s steps(2, start) infinite;
+}
+
+@keyframes luces {
+    50% { filter: hue-rotate(120deg) brightness(1.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.tema-navidad header::after,
+    html.tema-navidad .panel-header::after { animation: none; }
+}
