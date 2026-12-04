@@ -1,396 +1,187 @@
-# MASSA — Pizza artesanal
+# Massa Pizzería — demo de la nueva web y del sistema de pedidos
 
-Sitio web de **MASSA**, una pizzería artesanal ubicada en Caracas, Venezuela.
-Es una página única (_one-page_) que presenta el menú completo, la tienda de
-merch oficial, el acceso al videojuego de la marca, la historia del local, un
-carrito con formulario de pedido y la información de contacto.
+Propuesta de mejora para **Massa Pizzería** (pizzas napolitanas de masa madre,
+Portuguesa, Venezuela). Es una **demo visual**: muestra cómo se verían y
+funcionarían la página para clientes y las pantallas del personal, para
+acordar los cambios antes de construir la versión real.
 
-El proyecto está hecho con **HTML, CSS y JavaScript nativo (módulos ES)**, sin
-frameworks, sin dependencias y sin paso de compilación.
+Está hecha con **HTML, CSS y JavaScript nativo (módulos ES)**, sin frameworks
+ni paso de compilación.
 
-> Nota: el proyecto se llamaba antes **NOSH** (comida rápida: burgers y hot
-> dogs). Se renombró a **MASSA** y se reorientó a pizzería.
-
----
-
-## Índice
-
-1. [Cómo ejecutarlo](#cómo-ejecutarlo)
-2. [Estructura del proyecto](#estructura-del-proyecto)
-3. [Secciones de la página](#secciones-de-la-página)
-4. [Datos: menú, merch y negocio](#datos-menú-merch-y-negocio)
-5. [Funcionamiento del JavaScript](#funcionamiento-del-javascript)
-6. [Estilos y diseño](#estilos-y-diseño)
-7. [Accesibilidad](#accesibilidad)
-8. [Datos guardados en el navegador](#datos-guardados-en-el-navegador)
-9. [Tareas comunes](#tareas-comunes)
-10. [Limitaciones y próximos pasos](#limitaciones-y-próximos-pasos)
+> **Todo es simulado.** Los pedidos, reservas y sellos se guardan en el
+> navegador (`localStorage`): solo se comparten entre pestañas del **mismo
+> navegador y equipo**. Nada llega al local ni se cobra nada. Las páginas
+> llevan `noindex` y un aviso de "Demo".
 
 ---
 
-## Cómo ejecutarlo
+## Páginas
 
-Como el JavaScript usa **módulos ES** (`<script type="module">` e `import`),
-la página **no funciona abriendo `index.html` con doble clic** (`file://`):
-el navegador bloquea los módulos por seguridad. Hay que servirla con un
-servidor local. Cualquiera de estas opciones sirve:
+| Página | Para quién | Qué hace |
+|--------|-----------|----------|
+| `index.html` | Clientes | Carta con tamaños, extras y notas; buscador; promos y recomendados; pedido por **Delivery, Pick-Up o En el local**; formas de pago (Pago móvil, Efectivo con foto del billete, Binance, Zelle); **tarjeta de sellos**; **reservas**; seguimiento del pedido en vivo; reseña después de recibirlo; "¿Lo mismo de la otra vez?"; stickers, merch y Massa Skate. |
+| `caja.html` | Recepción (PC fijo) | Pedidos web por estado (Nuevos → En cocina → Listos → En camino), confirmación de pago (suma sellos), cobro y cierre de **mesas**, reservas del día, ticket y comanda de 80 mm. |
+| `cocina.html` | Pantalla de cocina | Comandas grandes con temporizador por color, vista **Cocina** o **Barra**, marcar platos, Empezar / ¡Listo!, deshacer, aviso sonoro. Sin precios. |
+| `mesero.html` | Meseros (teléfono) | Entrar con código, plano de mesas, tomar pedidos por mesa, aviso cuando un plato está listo, pedir la cuenta, reservas. |
+| `admin.html` | Encargado | Resumen del día, carta (precios, agotados, recomendados), pedidos, reservas, clientes y sellos, reseñas y ajustes (tema de temporada, costos, promos, pausar pedidos). |
 
-```bash
-# Opción 1: Node.js
-npx serve .
+Claves de la demo: meseros **Ana 1111** y **Luis 2222**; encargado **0000**.
+Cliente de prueba con cena gratis: **0414-1234567**.
 
-# Opción 2: Python
-python -m http.server 8000
-```
+## Cómo presentarla
 
-O, en VS Code, con la extensión **Live Server** (clic derecho en
-`index.html` → _Open with Live Server_).
+1. Sirve la carpeta con un servidor local (los módulos ES no funcionan con
+   doble clic):
+   ```bash
+   python -m http.server 8000
+   # o: npx serve .
+   ```
+2. Abre `index.html`, `caja.html`, `cocina.html`, `mesero.html` y `admin.html`
+   en pestañas del **mismo navegador**. Los enlaces del aviso "Demo" abren
+   cada una.
+3. En la caja y la cocina pulsa **Activar sonido**: el navegador no deja
+   sonar nada hasta que hagas un clic.
+4. Haz un pedido en el sitio y sigue su camino: aparece en la caja y en la
+   cocina; al marcarlo listo y despacharlo, el cliente lo ve avanzar.
+5. En /admin marca un producto como agotado o cambia un precio: el sitio y la
+   app de meseros se actualizan solos.
 
-Después, abre la URL que indique la terminal (por ejemplo
-`http://localhost:3000` o `http://localhost:8000`).
+La demo arranca con datos de ejemplo: mesas abiertas, reservas, reseñas y
+ventas del día. Para empezar de cero: /admin → Ajustes → **Restablecer datos
+de ejemplo**.
+
+### Tema navideño
+
+Se puede mostrar **con y sin** tema en la misma presentación:
+
+- Botón **🎄 Tema navideño** en el aviso "Demo" de cualquier página.
+- /admin → Ajustes → Tema de temporada: *Automático* (del 1 de diciembre al
+  6 de enero), *Siempre* o *Desactivado*.
+- En la URL: `?tema=navidad` o `?tema=ninguno` (útil para mandar enlaces).
+
+Con el tema activo cambian colores y adornos (luces, gorrito, nieve en el
+sitio), aparece el saludo navideño y la carta suma los **productos de
+temporada** (`seasonalItems` en `js/data/data.js`). La nieve se apaga si el
+dispositivo pide "reducir movimiento".
 
 ---
 
-## Estructura del proyecto
+## Estructura
+
+Las páginas están en la raíz (así las direcciones son `/caja.html`,
+`/cocina.html`…); estilos, scripts y datos van agrupados por tipo.
 
 ```
 massa/
-├── index.html   Estructura de la página y contenido estático
-├── styles.css   Todos los estilos: variables, componentes y responsive
-├── data.js      Datos del negocio: menú, categorías, merch, horario, enlaces
-├── script.js    Lógica de la interfaz: render, pestañas, carrito, formulario
-├── cart.js      Funciones puras para manejar el carrito
-├── storage.js   Funciones para leer y guardar en localStorage
-└── README.md    Este documento
+├── index.html          Sitio para clientes (tema oscuro)
+├── caja.html           Caja (PC de recepción)
+├── cocina.html         Pantalla de cocina y barra
+├── mesero.html         App de meseros (teléfono)
+├── admin.html          Panel del encargado
+│
+├── css/
+│   ├── styles.css      Sitio para clientes
+│   ├── theme.css       Temas de temporada (Navidad) e interruptor de la demo
+│   ├── panel.css       Base común de los paneles del personal (tema claro)
+│   └── cocina.css · mesero.css · admin.css   Estilos propios de cada panel
+│
+├── js/
+│   ├── core/           Lógica compartida por todas las páginas
+│   │   ├── api.js      "Servidor" simulado: carta, pedidos, mesas, pagos, reservas, sellos, reseñas, ajustes
+│   │   ├── cart.js     Funciones puras del pedido en curso (tamaños, extras, notas)
+│   │   ├── format.js   Formatos (precios, número de orden, horas) y escapeHTML
+│   │   ├── storage.js  Lectura/escritura segura de localStorage
+│   │   └── theme.js    Temas de temporada y su interruptor
+│   ├── data/
+│   │   ├── data.js     Identidad del negocio, horario, pagos, mesas, meseros, stickers, reglas
+│   │   └── carta.js    Carta real (generada por el importador; no se edita a mano)
+│   └── pages/          Un script por página: index.js · caja.js · cocina.js · mesero.js · admin.js
+│
+├── assets/img/         Logo (massa-logo.png original y massa-logo-640.png liviano para la web)
+├── herramientas/
+│   └── importar-carta.mjs   Convierte la carta real al formato de la demo
+└── referencia/         Archivos de ejemplo del sitio actual (NO se suben: está en .gitignore)
 ```
 
-### Responsabilidad de cada archivo
+Regla de dependencias: `pages/` usa `core/` y `data/`; `core/` usa `data/`;
+`data/` no depende de nadie.
 
-| Archivo      | Qué hace | Cuándo editarlo |
-|--------------|----------|-----------------|
-| `index.html` | Esqueleto de la página: header, hero, contenedores vacíos del menú y del merch, sección del juego, "Sobre nosotros", formulario y footer. | Para cambiar textos fijos (hero, "¿Qué es MASSA?", dirección, horario visible, redes). |
-| `data.js`    | **Única fuente de datos.** Exporta `business`, `menuCategories`, `menuItems` y `merchItems`. | Para agregar, quitar o cambiar platos, precios, categorías, merch, horario o la URL del juego. |
-| `script.js`  | Importa los datos y construye el menú y el merch, controla las pestañas, el carrito, la selección de productos, el formulario y los estados dinámicos (saludo, abierto/cerrado). | Para cambiar comportamiento. |
-| `cart.js`    | Funciones **puras** (sin tocar el DOM): `addToCart`, `changeQuantity`, `removeFromCart`, `getCartTotal`, `sanitizeCart`. | Para cambiar reglas del carrito (máximo de unidades, etc.). |
-| `storage.js` | `saveData`, `getData`, `removeData`: envoltorios de `localStorage` con manejo de errores y JSON. | Rara vez. |
-| `styles.css` | Diseño completo, organizado por secciones y con variables CSS en `:root`. | Para cambiar colores, tipografías o el diseño. |
+### La pieza clave: `js/core/api.js`
 
----
+Todas las páginas leen y escriben **solo** a través de `api.js`
+(`submitOrder`, `setStationStatus`, `confirmPayment`, `closeTable`,
+`createReservation`, `getMenu`, `updateSettings`…). Esa capa ya hace lo que
+haría el servidor: valida los datos, **recalcula precios, delivery, empaque y
+descuentos** con la carta (no confía en el navegador) y aplica las reglas de
+los sellos.
 
-## Secciones de la página
+En la versión real se reemplaza este archivo por llamadas a una API con base
+de datos y tiempo real, sin cambiar las páginas.
 
-El orden de las secciones (y el color de fondo de cada una, que alterna para
-dar ritmo visual) es:
+### Reglas del negocio incluidas
 
-| # | Sección | Ancla | Fondo | Contenido |
-|---|---------|-------|-------|-----------|
-| 1 | **Header** | — | Oscuro | Logo "MASSA", eslogan, estado del local (Abierto/Cerrado ahora) y navegación. En móvil, menú hamburguesa. Es _sticky_ (queda fijo arriba). |
-| 2 | **Hero** | `#hero` | Oscuro | Saludo dinámico según la hora ("¡Buenas tardes! Bienvenido a MASSA"), descripción y botón "Ver menú". |
-| 3 | **Menú** | `#menu` | Gris claro | Menú dividido en **9 pestañas**: Recomendados, Clásicas, Especialidad, Gourmet, Pastas y Risottos, Sándwiches, Combos, Bebidas y Postres. |
-| 4 | **Merch** | `#merch` | Blanco | Productos oficiales (camiseta, gorra, delantal, taza, tote bag, stickers) que también se pueden agregar al pedido. |
-| 5 | **Juego** | `#game` | Amarillo de marca | Botón que lleva directamente al videojuego oficial de la marca, con una pantalla decorativa estilo arcade. |
-| 6 | **¿Qué es MASSA?** | `#about-us` | Oscuro | Historia y propuesta de valor (masa madre de 48 h, horno de piedra, etc.). |
-| 7 | **Haz tu pedido** | `#order` | Gris claro | Último pedido realizado, carrito ("Mi pedido") y formulario. |
-| 8 | **Footer / Ubícanos** | `#contact` | Oscuro | Mapa, horario (resalta el día actual), redes sociales y copyright. |
-
-### El menú en detalle
-
-- Cada categoría es una **pestaña**. Al hacer clic en una pestaña se muestra
-  solo su panel, con una pequeña animación de entrada. Cada pestaña muestra
-  cuántos productos contiene.
-- **Recomendados** es una categoría _virtual_: no tiene productos propios,
-  sino que reúne todos los productos marcados con `recommended: true`, sean
-  de la categoría que sean. En esta pestaña cada tarjeta indica su categoría
-  de origen (por ejemplo "GOURMET").
-- La última pestaña visitada se recuerda entre visitas.
-- Cada **tarjeta de producto** muestra: ícono ilustrativo (con un fondo de
-  color según la categoría), nombre, descripción, etiquetas (Vegetariana,
-  Picante, Edición local), precio y botón **Agregar**.
-
-**Efectos al pasar el mouse (hover):**
-
-| Elemento | Efecto |
-|----------|--------|
-| Tarjeta de producto | Se eleva 4 px, gana sombra y un borde amarillo suave. |
-| Ícono de la tarjeta | Crece y gira ligeramente. |
-| Botón "Agregar" | Pasa de negro a amarillo de marca. |
-| Pestaña de categoría | Se eleva, gana sombra y borde amarillo. |
-| Botón del juego | Se eleva con sombra "3D"; al hacer clic se hunde como un botón arcade. |
-| Pantalla del juego | Gira y crece levemente. |
-| Enlaces de navegación y del footer | Cambian a amarillo. |
-
-En dispositivos táctiles (`@media (hover: none)`) estos efectos se desactivan
-para que no se queden "pegados" tras tocar un elemento.
-
-### Contenido del menú (45 productos)
-
-| Categoría | Productos | Rango de precios |
-|-----------|-----------|------------------|
-| Clásicas | Margherita, Pepperoni, Napolitana, Hawaiana, Jamón y Champiñones, Cuatro Quesos | $8.00 – $10.50 |
-| Especialidad | MASSA Suprema, Criolla, Diavola, Pollo BBQ, Carbonara, Del Huerto | $11.00 – $12.50 |
-| Gourmet | Prosciutto e Rúcula, Tartufo, Burrata, Pera y Gorgonzola, Frutti di Mare | $13.50 – $16.50 |
-| Pastas y Risottos | Lasagna della Nonna, Spaghetti Bolognese, Fettuccine Alfredo, Penne all'Arrabbiata, Gnocchi al Pesto, Risotto ai Funghi, Risotto Frutti di Mare | $9.50 – $15.50 |
-| Sándwiches | Panini Caprese, Panini Prosciutto, Pollo al Pesto, Albóndigas Parmigiana, Porchetta | $7.50 – $9.00 |
-| Combos | Combo Personal, Combo Ejecutivo, Combo Pareja, Combo Familiar | $11.00 – $36.00 |
-| Bebidas | Limonada de Hierbabuena, Limonada de Coco, Papelón con Limón, Té Frío de Durazno, Soda Italiana, Refresco, Agua Mineral | $1.50 – $4.00 |
-| Postres | Tiramisú, Panna Cotta, Cannoli Siciliano, Pizza de Nutella, Gelato Artesanal | $4.50 – $8.00 |
-
-**Recomendados (8):** Margherita, Pepperoni, MASSA Suprema, Criolla,
-Prosciutto e Rúcula, Lasagna della Nonna, Combo Pareja y Tiramisú.
-
-Las pizzas son de 12" (8 porciones), salvo la del Combo Personal (8").
-
-> Los platos y precios son datos de ejemplo pensados para una pizzería real.
-> Antes de publicar el sitio, ajústalos a la carta y a los precios del local.
-
-### El videojuego
-
-El botón "Jugar ahora" toma su URL de `business.links.game` en `data.js`:
-
-- **Con URL configurada:** el botón abre el juego en una pestaña nueva.
-- **Con la URL vacía (estado actual):** el botón muestra **"Próximamente"**,
-  aparece atenuado, no lleva a ningún sitio y se anuncia como deshabilitado a
-  los lectores de pantalla.
+- **Delivery** $3 por pedido; **empaque** $1 por producto de cocina y $0,50
+  por bebida (delivery y pick-up). Se cambian en /admin.
+- **Sellos**: cada pedido de $20 o más suma 1 sello al confirmar el pago; con
+  9, la siguiente cena es gratis (1 pizza Pepperoni hasta la Tradicional, o
+  unas Mamasitas, sin bebida). La caja gasta los sellos al cobrar.
+- **Saludo**: el sitio saluda según la hora ("¡Buenas tardes!") y, si el
+  cliente ya pidió antes, por su nombre.
+- **Cocina y barra**: las bebidas van a la barra; el pedido queda "listo"
+  cuando terminan las dos.
+- **Horario** (domingo a miércoles 11 am–12 de la noche, cocina hasta las
+  11:30 pm; jueves a sábado 11 am–3 am, cocina hasta las 2:30 am): la barra
+  muestra "Abierto · hasta las…", "Cocina cerrada…" o "Cerrado · abierto hoy
+  desde las 11 am". Si está cerrado, el sitio acepta el pedido para atenderlo
+  al abrir.
+- **Efectivo**: pide la foto del billete para llevar el vuelto justo.
 
 ---
 
-## Datos: menú, merch y negocio
+## La carta real
 
-Todo el contenido dinámico vive en `data.js`.
+`js/data/carta.js` tiene la **carta real de Massa** (50 productos y 25 extras),
+generada desde `referencia/temporal.json` (el JSON que descarga su página). Incluye los
+tamaños reales (Pizzetta 15 cm, Tradicional 28 cm, Familiar 40 cm), las
+opciones de pastas, jugos, cervezas y tragos, los recomendados y "lo más
+pedido". Las cortesías (cotufas, tostones) y el cargo de empaque no salen en
+la carta, igual que en su página.
 
-### `business`
+Para actualizarla, guarda el JSON nuevo y ejecuta:
 
-```js
-export const business = {
-  name: "MASSA",
-  slogan: "Pizza artesanal",
-  schedule: {
-    weekday: { open: 11, close: 23 },   // lunes a viernes, 11:00 a 23:00
-    weekend: { open: 11, close: 2 }     // sábados y domingos, 11:00 a 02:00 del día siguiente
-  },
-  links: {
-    game: ""                            // URL del videojuego
-  }
-}
+```bash
+node herramientas/importar-carta.mjs referencia/temporal.json referencia/fotos.json
 ```
 
-El horario se usa para calcular el indicador **Abierto ahora / Cerrado ahora**
-del header. Admite horarios que pasan de medianoche (si `close` es menor que
-`open`, se entiende que cierra al día siguiente).
+`fotos.json` (de `https://massa.pizza/pedir/fotos/fotos.json`) trae las
+descripciones que faltan y el nombre de la foto de cada producto. Las fotos
+se muestran si el archivo está en `assets/fotos/` (por ejemplo
+`assets/fotos/pepperoni.jpg`); el importador avisa cuáles faltan. Sin foto,
+la tarjeta usa el ícono.
 
-### `menuCategories`
+De `temporal.json` también salen el horario (con la hora de cierre de la
+cocina), los pisos y mesas (Planta baja, Planta alta, Salón Karaoke y 9
+puestos de barra), las promos por día (Cuba Libre y Mojitos 2 × $5 de jueves
+a sábado), el delivery y el empaque. La tasa BCV es un valor de ejemplo
+editable en /admin.
 
-Define las pestañas y su orden:
+Los **productos navideños** (`seasonalItems` en `js/data/data.js`) son ejemplos para
+mostrar la idea del tema de temporada.
 
-```js
-{ id: "clasicas", name: "Clásicas", icon: "🍕", description: "Las de toda la vida…" }
-```
+## Pendientes antes de la versión real
 
-- `id`: identificador interno, en minúsculas y sin espacios. Los productos lo
-  usan en su campo `category`.
-- El `id` especial `"recomendados"` funciona como categoría virtual.
-- Una categoría sin productos no se muestra.
-
-### `menuItems` y `merchItems`
-
-Cada producto tiene esta forma:
-
-```js
-{
-  value: "margherita",          // id único (lo usan el carrito y el formulario)
-  name: "Margherita",           // nombre visible
-  price: 8.00,                  // precio final en USD
-  category: "clasicas",         // id de su categoría ("merch" en merchItems)
-  icon: "🍕",                   // ilustración de la tarjeta
-  description: "Salsa pomodoro…",
-  tags: ["Vegetariana"],        // opcional
-  recommended: true             // opcional: aparece también en "Recomendados"
-}
-```
-
-**Reglas importantes:**
-
-- `value` debe ser **único** entre todos los productos (menú y merch), porque
-  es la clave del carrito.
-- Las etiquetas con estilo propio son `Vegetariana` (verde) y `Picante`
-  (rojo). Cualquier otra (por ejemplo `Edición local`) se muestra con el
-  estilo amarillo por defecto.
-
----
-
-## Funcionamiento del JavaScript
-
-`script.js` está organizado en bloques comentados:
-
-1. **Helpers puros**: `getGreeting`, `formatPrice`, `getProductByValue`,
-   `getProductsByCategory`, `getBusinessStatus`, `slugify`.
-2. **Plantillas**: `productCardHTML(item)` genera la tarjeta de un producto;
-   el menú y el merch usan la misma.
-3. **Estado del carrito**: la variable `cart` y la función `updateCart`, que
-   es el **único punto de entrada** para modificarlo (actualiza, guarda en
-   `localStorage` y vuelve a dibujar).
-4. **Header y hero**: saludo según la hora, estado abierto/cerrado y menú
-   hamburguesa.
-5. **Menú por pestañas**: construye las pestañas y los paneles a partir de
-   `menuCategories` y `menuItems`, y maneja los clics y el teclado.
-6. **Merch** y **enlace del juego**.
-7. **Selector del formulario**: se llena con `<optgroup>` por categoría
-   (más un grupo "Merch").
-8. **Selección de productos**: al hacer clic en una tarjeta (fuera del botón
-   "Agregar"), queda resaltada y se elige en el selector del formulario. `Esc`
-   quita la selección.
-9. **Botones del carrito**: `−`, `+` y `Quitar`, mediante delegación de
-   eventos.
-10. **Último pedido** y **envío del formulario**.
-11. **Footer**: resalta la fila del horario del día actual.
-
-### Flujo de un pedido
-
-1. El cliente agrega productos con **Agregar** (desde el menú o el merch) y
-   ajusta cantidades en **Mi pedido**.
-2. Opcionalmente elige un producto más en el selector **"¿Algo más?"** (o
-   haciendo clic en una tarjeta). Si ese producto no está en el carrito, se
-   suma como una unidad al enviar.
-3. Al enviar, si no hay ningún producto se muestra un aviso. Si hay, se
-   muestra la confirmación con el detalle y el total, se guarda como "último
-   pedido" y se vacían el carrito y el formulario.
-
-> El pedido **no se envía a ningún servidor**: el formulario solo funciona en
-> el navegador. Ver [Limitaciones](#limitaciones-y-próximos-pasos).
-
-### Seguridad de los datos guardados
-
-Lo que viene de `localStorage` se trata como no confiable:
-
-- `sanitizeCart` descarta líneas cuyo producto ya no existe y cantidades
-  inválidas, y limita cada línea a 99 unidades.
-- La pestaña y el producto seleccionado guardados solo se restauran si siguen
-  existiendo.
-- El "último pedido" se pinta con `textContent`, nunca con `innerHTML`.
-
----
-
-## Estilos y diseño
-
-### Paleta
-
-| Variable | Valor | Uso |
-|----------|-------|-----|
-| `--color-accent` | `#e7bb10` | **Amarillo de marca**: botones, bordes, hovers, fondo de la sección del juego. |
-| `--color-accent-dark` | `#c49f0e` | Hover/activo del amarillo. |
-| `--color-accent-soft` | `rgba(231,187,16,.18)` | Fondos suaves (contadores, etiquetas, borde en hover). |
-| `--color-dark` | `#1a1a1a` | Header, hero, "Sobre nosotros", footer, botones. |
-| `--color-bg-light` | `#f9f9f9` | Fondo de menú y pedido. |
-
-Para cambiar el color de marca basta con editar `--color-accent` (y
-`--color-accent-dark`, `--color-accent-soft`) en `:root`.
-
-El precio se muestra como una "pastilla" oscura con el texto en amarillo: el
-amarillo sobre fondo blanco tiene muy poco contraste y sería difícil de leer.
-
-### Tipografía
-
-- **Oswald** (títulos, pestañas, botones): condensada, con presencia de marca.
-- **Inter** (texto): muy legible en tamaños pequeños.
-
-Ambas se cargan desde Google Fonts.
-
-### Imágenes
-
-Las tarjetas usan **emojis sobre fondos degradados** en lugar de fotos. Así
-la página carga rápido, no depende de servicios externos y cada categoría se
-distingue a simple vista. Ver [Próximos pasos](#limitaciones-y-próximos-pasos)
-para pasar a fotografías reales.
-
-### Responsive
-
-Punto de quiebre principal: **768 px**.
-
-- Header en columna y menú hamburguesa.
-- Las pestañas del menú pasan a **una sola fila deslizable** horizontalmente.
-- Productos del menú en una columna; merch en dos.
-- La sección del juego se apila (texto arriba, pantalla abajo).
-- "Sobre nosotros" y el footer pasan a una columna.
-
-### Animaciones
-
-Entradas suaves al cargar (`fade-in`, `fade-in-up`, `slide-in-left`), pizza
-flotante y "PRESS START" parpadeante en la sección del juego. Todas se
-desactivan si el usuario tiene activado **reducir movimiento**
-(`prefers-reduced-motion`).
-
----
+- Fotos de los productos y de los **stickers** (`assets/stickers/`).
+- URL de **Massa Skate** (`business.links.game` en `js/data/data.js`).
+- Datos de pago reales: en la demo son de ejemplo **a propósito**, para que
+  nadie pague un pedido que no existe.
+- Servidor, base de datos, tiempo real entre dispositivos, usuarios del
+  personal, hosting, dominio y HTTPS.
+- El ticket es una **orden interna, no una factura fiscal**.
 
 ## Accesibilidad
 
-- **Pestañas del menú** según el patrón WAI-ARIA _Tabs_: `role="tablist"`,
-  `role="tab"`, `role="tabpanel"`, `aria-selected` y `aria-controls`.
-  Navegación con teclado: `←` `→` para cambiar de pestaña, `Inicio` y `Fin`
-  para ir a la primera o a la última.
-- **Menú hamburguesa** con `aria-expanded` y `aria-controls`, y una etiqueta
-  que cambia entre "Abrir" y "Cerrar".
-- Botones con `aria-label` descriptivos ("Agregar Margherita al pedido").
-- El total del carrito se anuncia al cambiar (`aria-live="polite"`).
-- Tras modificar el carrito, el foco del teclado se conserva.
-- Íconos decorativos marcados con `aria-hidden="true"`.
-- Estados `:focus-visible` visibles en pestañas y botones.
-- El botón del juego sin URL se marca con `aria-disabled="true"`.
-- Campos con `autocomplete` (nombre y teléfono).
-
----
-
-## Datos guardados en el navegador
-
-| Clave de `localStorage` | Contenido |
-|-------------------------|-----------|
-| `cart` | Líneas del carrito: `[{ value, quantity }]`. |
-| `selectedProduct` | `value` del producto resaltado. |
-| `menuTab` | Última pestaña del menú visitada. |
-| `lastOrder` | Último pedido: cliente, teléfono, `items`, total, notas y fecha. |
-
-Para empezar de cero: DevTools → _Application_ → _Local Storage_ → borrar.
-
----
-
-## Tareas comunes
-
-**Configurar el enlace del videojuego**
-En `data.js`: `links: { game: "https://url-del-juego" }`. El botón pasa de
-"Próximamente" a "Jugar ahora" automáticamente.
-
-**Agregar un plato**
-Añade un objeto a `menuItems` en `data.js` con un `value` nuevo y único y la
-`category` correspondiente. Aparece en su pestaña, en el contador y en el
-selector del formulario sin tocar nada más.
-
-**Destacar un plato en Recomendados**
-Añade `recommended: true` al producto.
-
-**Crear o reordenar categorías**
-Edita `menuCategories`. El orden del array es el orden de las pestañas.
-Para darle un fondo propio a los íconos de una categoría nueva, agrega una
-regla `.product[data-category="mi-categoria"] .product__media` en
-`styles.css`.
-
-**Cambiar el horario**
-Actualiza `business.schedule` en `data.js` **y** la tabla del footer en
-`index.html` (la tabla es texto fijo).
-
----
-
-## Limitaciones y próximos pasos
-
-- **Pedidos sin backend**: el formulario no envía el pedido a ningún lado. Se
-  puede conectar a WhatsApp (enlace `wa.me` con el detalle del pedido), a un
-  servicio de formularios o a una API propia.
-- **URL del videojuego pendiente** (`business.links.game`).
-- **Fotos reales**: reemplazar los emojis por fotografías propias (por
-  ejemplo, un campo `image` en cada producto, en formato WebP y con
-  `loading="lazy"`).
-- **Redes sociales y mapa**: los enlaces de Instagram y TikTok apuntan a las
-  páginas genéricas, y el mapa muestra Caracas en general. Hay que poner los
-  perfiles y la ubicación reales.
-- **Horario duplicado**: está en `data.js` y en la tabla del footer; se
-  podría generar la tabla desde los datos.
-- **Variantes de producto**: tamaños de pizza, ingredientes extra o tallas
-  de camiseta. Hoy cada producto tiene un único precio.
+Pestañas con el patrón WAI-ARIA y navegación con flechas, ventanas con
+`<dialog>` que se cierran con Esc, avisos con `aria-live`, estados que no
+dependen solo del color, foco visible, enlace "Saltar a la carta", textos de
+los clientes siempre escapados y animaciones que se desactivan con
+"reducir movimiento".
