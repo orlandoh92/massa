@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Caja · Massa</title>
+        <meta name="theme-color" content="#1a1a1a">
+        <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%95%3C/text%3E%3C/svg%3E">
+        <!-- Panel interno: nunca debe aparecer en buscadores -->
+        <meta name="robots" content="noindex, nofollow">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="css/styles.css">
+        <link rel="stylesheet" href="css/theme.css">
+        <link rel="stylesheet" href="css/panel.css">
+    </head>
+    <body class="panel panel--caja">
+        <!-- DEMO BANNER -->
+        <div class="demo-banner" role="note" id="demo-banner">
+            <strong>Demo</strong>
+            <span>Caja simulada: muestra los pedidos hechos en este navegador.</span>
+            <a href="index.html" target="_blank" rel="noopener">Sitio ↗</a>
+            <a href="cocina.html" target="_blank" rel="noopener">Cocina ↗</a>
+            <a href="mesero.html" target="_blank" rel="noopener">Mesero ↗</a>
+            <a href="admin.html" target="_blank" rel="noopener">Admin ↗</a>
+        </div>
+
+        <!-- HEADER — Marca, resumen del día y acciones -->
+        <header class="panel-header">
+            <div class="header-brand">
+                <h1><img class="panel-logo" src="assets/img/massa-logo-640.png" alt="Massa" width="640" height="261"></h1>
+                <p>Caja</p>
+            </div>
+
+            <dl class="panel-stats" aria-live="polite">
+                <div><dt>En curso</dt><dd id="stat-active">0</dd></div>
+                <div><dt>Por cobrar</dt><dd id="stat-pending">$0</dd></div>
+                <div><dt>Cobrado hoy</dt><dd id="stat-total">$0</dd></div>
+            </dl>
+
+            <div class="panel-actions">
+                <span class="panel-clock" id="panel-clock"></span>
+                <button type="button" class="btn" id="sound-toggle" aria-pressed="false">🔕 Activar sonido</button>
+                <button type="button" class="btn btn--accent" id="test-order">+ Pedido de prueba</button>
+            </div>
+        </header>
+
+        <!-- Pestañas -->
+        <nav class="panel-tabs" role="tablist" aria-label="Secciones de la caja">
+            <button type="button" role="tab" id="tab-pedidos" aria-controls="view-pedidos" aria-selected="true">Pedidos web <span class="badge" id="badge-pedidos" hidden></span></button>
+            <button type="button" role="tab" id="tab-mesas" aria-controls="view-mesas" aria-selected="false" tabindex="-1">Mesas <span class="badge" id="badge-mesas" hidden></span></button>
+            <button type="button" role="tab" id="tab-reservas" aria-controls="view-reservas" aria-selected="false" tabindex="-1">Reservas de hoy <span class="badge" id="badge-reservas" hidden></span></button>
+        </nav>
+
+        <!-- PEDIDOS WEB: columnas por estado -->
+        <main class="board" id="view-pedidos" role="tabpanel" aria-labelledby="tab-pedidos"></main>
+
+        <!-- MESAS: cuentas abiertas -->
+        <section class="panel-main" id="view-mesas" role="tabpanel" aria-labelledby="tab-mesas" hidden></section>
+
+        <!-- RESERVAS DE HOY -->
+        <section class="panel-main" id="view-reservas" role="tabpanel" aria-labelledby="tab-reservas" hidden></section>
+
+        <!-- Qué es real y qué es simulado en esta demo -->
+        <details class="demo-info">
+            <summary>¿Qué es real y qué es simulado en esta demo?</summary>
+            <div class="demo-info__grid">
+                <section>
+                    <h2>Lo que muestra la demo</h2>
+                    <ul>
+                        <li>Pedidos web (delivery y pick-up) y de mesa, con tamaños, extras y notas.</li>
+                        <li>Cocina y barra por separado, con su estado en vivo.</li>
+                        <li>Confirmación de pago, tarjeta de sellos y cobro de mesas.</li>
+                        <li>Comanda y ticket de 80 mm listos para impresora térmica.</li>
+                    </ul>
+                </section>
+                <section>
+                    <h2>Lo que es simulado</h2>
+                    <ul>
+                        <li>Los pedidos se guardan en <em>este navegador</em>: no viajan por internet.</li>
+                        <li>Solo se ven si el sitio y los paneles están abiertos en el mismo equipo.</li>
+                        <li>Las claves de acceso son de ejemplo.</li>
+                        <li>Los datos de pago que se muestran son de ejemplo.</li>
+                    </ul>
+                </section>
+                <section>
+                    <h2>Lo que falta para producción</h2>
+                    <ul>
+                        <li>Servidor y base de datos con respaldo.</li>
+                        <li>Tiempo real entre teléfonos, caja, cocina y meseros.</li>
+                        <li>Usuarios y permisos del personal.</li>
+                        <li>Hosting, dominio y HTTPS.</li>
+                    </ul>
+                </section>
+            </div>
+        </details>
+
+        <!-- Vista previa del ticket / comanda -->
+        <dialog class="ticket-dialog" id="ticket-dialog" aria-label="Vista previa para imprimir">
+            <div class="ticket-dialog__tabs" role="group" aria-label="Qué imprimir">
+                <button type="button" class="chip" data-ticket-kind="ticket" aria-pressed="true">Ticket del cliente</button>
+                <button type="button" class="chip" data-ticket-kind="comanda" aria-pressed="false">Comanda de cocina</button>
+            </div>
+            <div class="ticket" id="ticket-preview"></div>
+            <div class="ticket-dialog__actions">
+                <button type="button" class="btn btn--accent" id="ticket-print">🖨 Imprimir</button>
+                <button type="button" class="btn btn--ghost" id="ticket-close">Cerrar</button>
+            </div>
+        </dialog>
+
+        <!-- Cobrar mesa -->
+        <dialog class="ticket-dialog charge-dialog" id="charge-dialog" aria-labelledby="charge-title">
+            <h2 id="charge-title" class="panel-section-title"></h2>
+            <div id="charge-body"></div>
+            <div class="ticket-dialog__actions">
+                <button type="button" class="btn btn--pay btn--big" id="charge-confirm">💵 Cobrar y cerrar mesa</button>
+                <button type="button" class="btn btn--ghost" id="charge-cancel">Cancelar</button>
+            </div>
+        </dialog>
+
+        <!-- Lo único que sale en papel al imprimir -->
+        <div class="ticket print-area" id="print-area" aria-hidden="true"></div>
+
+        <!-- Avisos -->
+        <div class="toast" id="toast" role="status" hidden></div>
+
+        <script type="module" src="js/pages/caja.js"></script>
+    </body>
+</html>

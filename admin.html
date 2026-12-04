@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Encargado · MASSA</title>
+        <meta name="theme-color" content="#1a1a1a">
+        <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%95%3C/text%3E%3C/svg%3E">
+        <!-- Panel interno: nunca debe aparecer en buscadores -->
+        <meta name="robots" content="noindex, nofollow">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="css/styles.css">
+        <link rel="stylesheet" href="css/theme.css">
+        <link rel="stylesheet" href="css/panel.css">
+        <link rel="stylesheet" href="css/admin.css">
+    </head>
+    <body class="panel panel--admin">
+        <!-- DEMO BANNER -->
+        <div class="demo-banner" role="note" id="demo-banner">
+            <strong>Demo</strong>
+            <span>Panel del encargado simulado: los cambios se ven al instante en las otras pestañas de este navegador.</span>
+            <a href="index.html" target="_blank" rel="noopener">Abrir la página en otra pestaña ↗</a>
+        </div>
+
+        <!-- ACCESO -->
+        <main class="admin-login" id="login" hidden>
+            <form class="card admin-login__card" id="login-form" novalidate>
+                <h1><img class="panel-logo" src="assets/img/massa-logo-640.png" alt="Massa" width="640" height="261"></h1>
+                <p class="admin-login__subtitle">Panel del encargado</p>
+                <div class="field">
+                    <label for="login-pin">Clave del encargado</label>
+                    <input type="password" id="login-pin" inputmode="numeric" autocomplete="off" maxlength="8" aria-describedby="login-hint login-error" required>
+                </div>
+                <p class="admin-hint" id="login-hint">Demo: la clave es <b>0000</b>.</p>
+                <p class="admin-error" id="login-error" role="alert"></p>
+                <button type="submit" class="btn btn--accent btn--big">Entrar</button>
+            </form>
+        </main>
+
+        <div id="app" hidden>
+            <!-- HEADER — Marca, resumen del día y acciones -->
+            <header class="panel-header">
+                <div class="header-brand">
+                    <h1><img class="panel-logo" src="assets/img/massa-logo-640.png" alt="Massa" width="640" height="261"></h1>
+                    <p>Panel del encargado</p>
+                </div>
+
+                <dl class="panel-stats" aria-live="polite">
+                    <div><dt>Ventas hoy</dt><dd id="stat-sales">$0.00</dd></div>
+                    <div><dt>Pedidos hoy</dt><dd id="stat-orders">0</dd></div>
+                    <div><dt>Por cobrar</dt><dd id="stat-pending">$0.00</dd></div>
+                </dl>
+
+                <div class="panel-actions">
+                    <a class="btn btn--accent" href="index.html" target="_blank" rel="noopener">Ver la página ↗</a>
+                    <button type="button" class="btn btn--ghost" id="logout">Salir</button>
+                </div>
+            </header>
+
+            <nav class="panel-tabs" role="tablist" aria-label="Secciones del panel">
+                <button type="button" role="tab" id="tab-resumen" aria-controls="panel-resumen" data-tab="resumen">📊 Resumen</button>
+                <button type="button" role="tab" id="tab-carta" aria-controls="panel-carta" data-tab="carta">🍕 Carta</button>
+                <button type="button" role="tab" id="tab-pedidos" aria-controls="panel-pedidos" data-tab="pedidos">🧾 Pedidos</button>
+                <button type="button" role="tab" id="tab-reservas" aria-controls="panel-reservas" data-tab="reservas">📅 Reservas</button>
+                <button type="button" role="tab" id="tab-clientes" aria-controls="panel-clientes" data-tab="clientes">⭐ Clientes y sellos</button>
+                <button type="button" role="tab" id="tab-ajustes" aria-controls="panel-ajustes" data-tab="ajustes">⚙️ Ajustes</button>
+            </nav>
+
+            <main class="panel-main">
+                <!-- RESUMEN -->
+                <section role="tabpanel" id="panel-resumen" aria-labelledby="tab-resumen" tabindex="0" hidden>
+                    <div class="admin-title-row">
+                        <h2 class="panel-section-title">Hoy en Massa</h2>
+                        <p class="admin-muted" id="resumen-date"></p>
+                    </div>
+                    <div id="resumen-body" data-live></div>
+                </section>
+
+                <!-- CARTA -->
+                <section role="tabpanel" id="panel-carta" aria-labelledby="tab-carta" tabindex="0" hidden>
+                    <div class="admin-title-row">
+                        <h2 class="panel-section-title">Carta, precios y disponibilidad</h2>
+                        <p class="admin-note">⚡ Los cambios se ven al instante en la página y en la app de meseros.</p>
+                    </div>
+                    <div class="admin-toolbar">
+                        <div class="field admin-toolbar__search">
+                            <label for="carta-search">Buscar producto</label>
+                            <input type="search" id="carta-search" placeholder="Ej.: pepperoni, lasagna…" autocomplete="off">
+                        </div>
+                        <button type="button" class="chip" id="carta-soldout" aria-pressed="false">🚫 Solo agotados</button>
+                        <button type="button" class="chip" id="carta-recommended" aria-pressed="false">⭐ Solo recomendados</button>
+                        <p class="admin-muted" id="carta-summary" aria-live="polite"></p>
+                    </div>
+                    <div id="carta-list" data-live></div>
+                </section>
+
+                <!-- PEDIDOS -->
+                <section role="tabpanel" id="panel-pedidos" aria-labelledby="tab-pedidos" tabindex="0" hidden>
+                    <div class="admin-title-row">
+                        <h2 class="panel-section-title">Historial de pedidos</h2>
+                        <p class="admin-muted" id="pedidos-summary" aria-live="polite"></p>
+                    </div>
+                    <div class="admin-toolbar">
+                        <div class="admin-chip-group" role="group" aria-label="Período">
+                            <button type="button" class="chip" data-range="hoy" aria-pressed="true">Hoy</button>
+                            <button type="button" class="chip" data-range="todos" aria-pressed="false">Todos</button>
+                        </div>
+                        <div class="field">
+                            <label for="pedidos-type">Tipo</label>
+                            <select id="pedidos-type">
+                                <option value="">Todos</option>
+                                <option value="delivery">🛵 Delivery</option>
+                                <option value="pickup">🥡 Pick-Up</option>
+                                <option value="mesa">🍽 En el local</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="pedidos-status">Estado</label>
+                            <select id="pedidos-status">
+                                <option value="">Todos</option>
+                                <option value="curso">En curso</option>
+                                <option value="entregado">Entregados</option>
+                                <option value="cancelado">Cancelados</option>
+                                <option value="porcobrar">Pago por confirmar</option>
+                            </select>
+                        </div>
+                        <div class="field admin-toolbar__search">
+                            <label for="pedidos-search">Buscar por nombre o número</label>
+                            <input type="search" id="pedidos-search" placeholder="Ej.: María o 145" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="card admin-table-card">
+                        <table class="data-table admin-orders">
+                            <caption class="visually-hidden">Pedidos. Elige uno para ver el detalle.</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Nº</th>
+                                    <th scope="col">Hora</th>
+                                    <th scope="col">Tipo</th>
+                                    <th scope="col">Cliente</th>
+                                    <th scope="col" class="num">Total</th>
+                                    <th scope="col">Pago</th>
+                                    <th scope="col">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pedidos-body" data-live></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- RESERVAS -->
+                <section role="tabpanel" id="panel-reservas" aria-labelledby="tab-reservas" tabindex="0" hidden>
+                    <div class="admin-title-row">
+                        <h2 class="panel-section-title">Reservas</h2>
+                        <p class="admin-muted">Próximos 14 días. Elige un día para ver y gestionar sus reservas.</p>
+                    </div>
+                    <div class="admin-days" id="reservas-days" role="group" aria-label="Día" data-live></div>
+                    <div class="admin-reservas">
+                        <div id="reservas-list" data-live></div>
+                        <form class="card admin-form" id="reserva-form" novalidate>
+                            <h3>➕ Nueva reserva</h3>
+                            <p class="admin-muted">Para las que llegan por teléfono o WhatsApp.</p>
+                            <div class="field">
+                                <label for="res-name">Nombre</label>
+                                <input type="text" id="res-name" autocomplete="off" required>
+                            </div>
+                            <div class="field">
+                                <label for="res-phone">Teléfono</label>
+                                <input type="tel" id="res-phone" placeholder="0414-1234567" autocomplete="off" required>
+                            </div>
+                            <div class="field">
+                                <label for="res-date">Día</label>
+                                <input type="date" id="res-date" required>
+                            </div>
+                            <div class="admin-form__row">
+                                <div class="field">
+                                    <label for="res-time">Hora</label>
+                                    <input type="time" id="res-time" value="20:00" step="900" required>
+                                </div>
+                                <div class="field">
+                                    <label for="res-people">Personas</label>
+                                    <input type="number" id="res-people" min="1" max="50" value="2" required>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="res-note">Nota (opcional)</label>
+                                <input type="text" id="res-note" placeholder="Ej.: cumpleaños, silla para bebé" autocomplete="off">
+                            </div>
+                            <p class="admin-error" id="res-error" role="alert"></p>
+                            <button type="submit" class="btn btn--accent">Guardar reserva</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- CLIENTES Y SELLOS -->
+                <section role="tabpanel" id="panel-clientes" aria-labelledby="tab-clientes" tabindex="0" hidden>
+                    <div class="admin-clientes">
+                        <div>
+                            <div class="admin-title-row">
+                                <h2 class="panel-section-title">Tarjeta de sellos</h2>
+                                <p class="admin-muted" id="stamps-rule"></p>
+                            </div>
+                            <div class="admin-toolbar">
+                                <div class="field admin-toolbar__search">
+                                    <label for="stamps-search">Buscar cliente</label>
+                                    <input type="search" id="stamps-search" placeholder="Teléfono, cédula o nombre" autocomplete="off">
+                                </div>
+                                <form class="admin-inline-form" id="stamp-add-form" novalidate>
+                                    <div class="field">
+                                        <label for="stamp-add">Sumar sello a un teléfono o cédula</label>
+                                        <input type="text" id="stamp-add" placeholder="0414-1234567 o V-12345678" autocomplete="off">
+                                    </div>
+                                    <button type="submit" class="btn">+1 sello</button>
+                                </form>
+                            </div>
+                            <div class="card admin-table-card">
+                                <table class="data-table">
+                                    <caption class="visually-hidden">Clientes con sellos</caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Cliente</th>
+                                            <th scope="col">Sellos</th>
+                                            <th scope="col">Actualizado</th>
+                                            <th scope="col"><span class="visually-hidden">Ajustar</span></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="stamps-body" data-live></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="admin-title-row">
+                                <h2 class="panel-section-title">Reseñas</h2>
+                            </div>
+                            <div id="reviews" data-live></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- AJUSTES -->
+                <section role="tabpanel" id="panel-ajustes" aria-labelledby="tab-ajustes" tabindex="0" hidden>
+                    <h2 class="panel-section-title">Ajustes</h2>
+
+                    <div class="card admin-season">
+                        <div class="admin-season__main">
+                            <fieldset>
+                                <legend><h3>🎄 Tema de temporada</h3></legend>
+                                <p class="admin-muted">Cambia al instante la página, la carta (aparecen los productos de temporada) y los paneles del personal. Ya no hace falta pedirle a nadie que lo active.</p>
+                                <div class="admin-radio-cards">
+                                    <label class="admin-radio-card">
+                                        <input type="radio" name="season" value="auto">
+                                        <span class="admin-radio-card__title">📅 Automático</span>
+                                        <span class="admin-radio-card__text">Navidad del 1 de diciembre al 6 de enero. Se enciende y se apaga solo.</span>
+                                    </label>
+                                    <label class="admin-radio-card">
+                                        <input type="radio" name="season" value="navidad">
+                                        <span class="admin-radio-card__title">🎄 Siempre navideño</span>
+                                        <span class="admin-radio-card__text">Actívalo ya, sin importar la fecha.</span>
+                                    </label>
+                                    <label class="admin-radio-card">
+                                        <input type="radio" name="season" value="ninguno">
+                                        <span class="admin-radio-card__title">⏸ Desactivado</span>
+                                        <span class="admin-radio-card__text">Página normal todo el año.</span>
+                                    </label>
+                                </div>
+                            </fieldset>
+                            <p class="admin-season__state" id="season-state" aria-live="polite"></p>
+                        </div>
+                        <div class="admin-season__preview" id="season-preview" aria-label="Vista previa de la página"></div>
+                    </div>
+
+                    <div class="admin-settings-grid">
+                        <div class="card">
+                            <h3>🛵 Pedidos web</h3>
+                            <div class="admin-switch-row">
+                                <input type="checkbox" class="switch" role="switch" id="orders-open" aria-describedby="orders-open-help">
+                                <label for="orders-open">Recibir pedidos en línea</label>
+                            </div>
+                            <p class="admin-muted" id="orders-open-help"></p>
+                        </div>
+
+                        <form class="card" id="costs-form" novalidate>
+                            <h3>💵 Costos</h3>
+                            <div class="admin-form__row">
+                                <div class="field">
+                                    <label for="cost-deliveryFee">Delivery ($)</label>
+                                    <input type="number" id="cost-deliveryFee" data-setting="deliveryFee" min="0" step="0.5">
+                                </div>
+                                <div class="field">
+                                    <label for="cost-packagingFee">Empaque por producto ($)</label>
+                                    <input type="number" id="cost-packagingFee" data-setting="packagingFee" min="0" step="0.25">
+                                </div>
+                            </div>
+                            <div class="admin-form__row">
+                                <div class="field">
+                                    <label for="cost-packagingDrinkFee">Empaque por bebida ($)</label>
+                                    <input type="number" id="cost-packagingDrinkFee" data-setting="packagingDrinkFee" min="0" step="0.25">
+                                </div>
+                                <div class="field">
+                                    <label for="cost-exchangeRate">Tasa BCV (demo) Bs/$</label>
+                                    <input type="number" id="cost-exchangeRate" data-setting="exchangeRate" min="0" step="0.01" aria-describedby="rate-help">
+                                </div>
+                            </div>
+                            <p class="admin-muted" id="rate-help"></p>
+                        </form>
+
+                        <div class="card">
+                            <h3>🔥 Promos del día</h3>
+                            <p class="admin-muted">Las activas salen arriba en la página.</p>
+                            <ul class="admin-promos" id="promos-list" data-live></ul>
+                            <form class="admin-inline-form" id="promo-add-form" novalidate>
+                                <div class="field">
+                                    <label for="promo-new">Nueva promo</label>
+                                    <input type="text" id="promo-new" maxlength="120" placeholder="Ej.: Jueves de Honey Spicy a $10" autocomplete="off">
+                                </div>
+                                <button type="submit" class="btn">Agregar</button>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <h3>🧑‍🍳 Meseros</h3>
+                            <p class="admin-muted">Entran a la app de meseros con su código.</p>
+                            <table class="data-table">
+                                <caption class="visually-hidden">Meseros y sus códigos</caption>
+                                <thead><tr><th scope="col">Nombre</th><th scope="col">Código (demo)</th></tr></thead>
+                                <tbody id="waiters-body"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="card">
+                            <h3>🧪 Datos de la demo</h3>
+                            <p class="admin-muted">Vuelve a cargar los pedidos, reservas, sellos y reseñas de ejemplo, y deja los ajustes como venían (precios, agotados, tema y promos). Útil antes de presentar.</p>
+                            <button type="button" class="btn btn--danger" id="reset-demo">Restablecer datos de ejemplo</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Detalle del pedido -->
+        <dialog class="admin-dialog" id="order-dialog" aria-labelledby="order-dialog-title">
+            <div id="order-dialog-body"></div>
+            <div class="admin-dialog__actions">
+                <button type="button" class="btn btn--accent" id="order-dialog-close">Cerrar</button>
+            </div>
+        </dialog>
+
+        <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+        <script type="module" src="js/pages/admin.js"></script>
+    </body>
+</html>

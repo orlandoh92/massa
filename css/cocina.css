@@ -1,0 +1,358 @@
+/* cocina.css — Pantalla de cocina / barra (KDS). Lo común está en panel.css.
+   Pensada para una pantalla o tablet a 1–2 m: letra grande y botones táctiles. */
+
+/* SELECTOR DE ESTACIÓN */
+
+.kds-station {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 999px;
+    background-color: var(--color-dark-secondary);
+}
+
+.kds-station button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 48px;
+    padding: 0.4rem 0.95rem;
+    border: none;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-text-light);
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.kds-station button:hover { color: var(--color-white); }
+
+.kds-station button[aria-pressed="true"] {
+    background-color: var(--color-accent);
+    color: var(--color-dark);
+}
+
+.kds-station button:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.kds-station__count {
+    min-width: 1.7rem;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background-color: var(--color-dark);
+    color: var(--color-accent);
+    font-size: 0.95rem;
+    text-align: center;
+}
+
+.panel--cocina .panel-header { gap: 0.75rem 1rem; padding-block: 0.75rem; }
+.panel--cocina .panel-header h1 { letter-spacing: 4px; }
+.panel--cocina .panel-stats { gap: 0.5rem; }
+.panel--cocina .panel-stats div { min-width: 6.5rem; }
+.panel--cocina .panel-clock { margin-right: 0.25rem; }
+.panel--cocina .panel-actions .btn { min-height: 44px; }
+
+/* LISTOS RECIENTEMENTE */
+
+.kds-main { padding: 1rem 1.5rem 2rem; }
+
+.kds-recent {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    background-color: rgba(255, 255, 255, 0.6);
+    border-left: 4px solid #2d6a2d;
+    overflow-x: auto;
+}
+
+.kds-recent[hidden] { display: none; }
+
+.kds-recent__title {
+    flex-shrink: 0;
+    margin: 0;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #2d6a2d;
+}
+
+.kds-recent__list {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.kds-recent__item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    padding: 0.3rem 0.4rem 0.3rem 0.75rem;
+    border-radius: 999px;
+    background-color: var(--color-white);
+    box-shadow: var(--shadow-sm);
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.kds-recent__item small { color: var(--color-text-secondary); }
+.kds-recent__item .btn { min-height: 40px; border-radius: 999px; }
+
+.kds-recent__number {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+}
+
+/* GRILLA DE COMANDAS */
+
+.kds-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+
+.kds-empty {
+    grid-column: 1 / -1;
+    padding: 4rem 1rem;
+    font-size: 1.6rem;
+    font-style: normal;
+}
+
+/* TICKET */
+
+.kds-ticket {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-md);
+    background-color: var(--color-white);
+    box-shadow: var(--shadow-md);
+    border-top: 8px solid var(--color-accent);
+    overflow: hidden;
+}
+
+/* En preparación: borde naranja y franja de color en la cabecera */
+.kds-ticket--preparacion { border-top-color: #e07b24; }
+.kds-ticket--preparacion .kds-ticket__head { background-color: #fdebd9; }
+
+.kds-ticket__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.9rem 0.4rem;
+}
+
+.kds-ticket__number {
+    font-family: var(--font-heading);
+    font-size: 2.2rem;
+    line-height: 1;
+    letter-spacing: 1px;
+}
+
+.kds-ticket__timer {
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-sm);
+    background-color: #e3f3dc;
+    color: #2d6a2d;
+    font-family: var(--font-heading);
+    font-size: 1.6rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+/* Colores del cronómetro: normal → ámbar (>10 min) → rojo (>20 min) */
+.kds-ticket--warn .kds-ticket__timer { background-color: #fff1c7; color: #8a5a00; }
+.kds-ticket--late { box-shadow: 0 0 0 3px #c0392b, var(--shadow-md); }
+.kds-ticket--late .kds-ticket__timer {
+    background-color: #c0392b;
+    color: var(--color-white);
+    animation: kds-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes kds-pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.55; }
+}
+
+.kds-ticket__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.5rem;
+    padding: 0 0.9rem 0.5rem;
+}
+
+.kds-ticket__meta .badge { font-size: 0.9rem; padding: 2px 10px; }
+.badge--mesa { background-color: #e6f2ee; border-color: #b8dccf; color: #1f5f4a; }
+
+.kds-ticket__customer {
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.kds-ticket__state {
+    margin-left: auto;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background-color: #e07b24;
+    color: var(--color-white);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.kds-ticket__state--new {
+    background-color: var(--color-accent);
+    color: var(--color-dark);
+}
+
+/* PRODUCTOS (se tocan para tacharlos) */
+
+.kds-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px dashed var(--color-border);
+}
+
+.kds-items li + li { border-top: 1px dashed var(--color-border); }
+
+.kds-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+    width: 100%;
+    min-height: 52px;
+    padding: 0.55rem 0.9rem;
+    border: none;
+    background: none;
+    color: var(--color-text);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.kds-item:hover { background-color: #faf8f2; }
+
+.kds-item:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: -3px;
+}
+
+.kds-item__main {
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.kds-item__main b {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+}
+
+.kds-item__size {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.kds-item__extra {
+    font-size: 1.05rem;
+    color: #2d6a2d;
+    font-weight: 600;
+}
+
+.kds-item__note {
+    margin-top: 0.15rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--radius-sm);
+    background-color: #fff1c7;
+    color: #6b4700;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.kds-item.is-done { background-color: #f3f3f1; }
+.kds-item.is-done > span { text-decoration: line-through; opacity: 0.45; }
+.kds-item.is-done .kds-item__main::before { content: "✓ "; }
+
+/* NOTAS DEL PEDIDO */
+
+.kds-ticket__notes {
+    margin: 0.6rem 0.9rem 0;
+    padding: 0.5rem 0.7rem;
+    border-radius: var(--radius-sm);
+    border-left: 4px solid #e07b24;
+    background-color: #fff1c7;
+    color: #5a3b00;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+/* BOTONES */
+
+.kds-ticket__actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding: 0.75rem 0.9rem 0.9rem;
+}
+
+.kds-ticket__actions .btn {
+    flex: 1;
+    min-height: 56px;
+    font-size: 1.15rem;
+}
+
+.kds-ticket__actions .btn--ghost { flex: 0 0 auto; }
+
+/* Comanda recién llegada: entra con brillo y queda marcada unos segundos */
+.kds-ticket.is-fresh {
+    box-shadow: 0 0 0 4px var(--color-accent), var(--shadow-md);
+}
+
+.kds-ticket.is-arriving {
+    animation: card-arrive 0.5s ease-out, kds-glow 1.4s ease-in-out 3;
+}
+
+@keyframes kds-glow {
+    0%, 100% { box-shadow: var(--shadow-md); }
+    50%      { box-shadow: 0 0 0 5px var(--color-accent), 0 0 24px rgba(231, 187, 16, 0.7); }
+}
+
+/* Barra: un toque de color para distinguir la pantalla */
+body[data-kds-station="barra"] .kds-ticket { border-top-color: #3a7bd5; }
+body[data-kds-station="barra"] .kds-ticket--preparacion { border-top-color: #e07b24; }
+
+/* PANTALLA COMPLETA: más espacio para las comandas */
+:fullscreen .demo-banner { display: none; }
+
+/* MOVIMIENTO REDUCIDO */
+@media (prefers-reduced-motion: reduce) {
+    .kds-ticket.is-arriving,
+    .kds-ticket--late .kds-ticket__timer,
+    .toast { animation: none; }
+}
+
+@media (max-width: 768px) {
+    .kds-main { padding: 0.75rem; }
+    .kds-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; }
+}
+
+@media (max-width: 560px) {
+    .kds-grid { grid-template-columns: 1fr; }
+}
