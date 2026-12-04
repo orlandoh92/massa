@@ -18,7 +18,7 @@ import { initSeason, mountSeasonToggle, getSeason } from "../core/theme.js"
 
 document.documentElement.classList.add("js-loaded")
 seedDemo()
-initSeason({ snow: true })
+initSeason({ effects: true })   // nieve en Navidad, brasas del horno el resto del año
 mountSeasonToggle(document.getElementById("demo-banner"))
 
 const $ = (id) => document.getElementById(id)
@@ -103,8 +103,8 @@ const getBusinessStatus = (date = new Date()) => {
     const since = (t) => (toMinutes(t) - toMinutes(r.open) + 1440) % 1440
     const kitchenClosed = since(`${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`) >= since(r.kitchen)
     return kitchenClosed
-      ? { isOpen: true, kitchenClosed: true, text: `Cocina cerrada · abierto hasta las ${hour12(r.close)}` }
-      : { isOpen: true, text: `Abierto · hasta las ${hour12(r.close)} · cocina hasta las ${hour12(r.kitchen)}` }
+      ? { isOpen: true, kitchenClosed: true, text: `Cocina cerrada · abierto hasta las ${hour12(r.close)}`, short: "Cocina cerrada" }
+      : { isOpen: true, text: `Abierto · hasta las ${hour12(r.close)} · cocina hasta las ${hour12(r.kitchen)}`, short: `Abierto · hasta las ${hour12(r.close)}` }
   }
 
   if (today && now >= toMinutes(today.open) && (crosses(today) || now < toMinutes(today.close))) return openText(today)
@@ -115,9 +115,11 @@ const getBusinessStatus = (date = new Date()) => {
 }
 
 const renderStatus = () => {
-  const { isOpen, kitchenClosed, text } = getBusinessStatus()
+  const { isOpen, kitchenClosed, text, short } = getBusinessStatus()
   const el = $("business-status")
-  el.textContent = text
+  // En la barra va la versión corta ("Abierto · hasta las 3 am"); la completa, con la cocina, al pasar el cursor
+  el.textContent = short ?? text
+  el.title = text
   el.className = `status-chip ${kitchenClosed ? "status--kitchen" : isOpen ? "status--open" : "status--closed"}`
 }
 
@@ -301,12 +303,9 @@ const renderMenu = () => {
   if (!groups.some(g => g.id === activeTab)) activeTab = groups[0]?.id
   menuContainer.innerHTML = `
     <div class="menu-tabs" role="tablist" aria-label="Categorías de la carta">
-      ${groups.map(({ id, name, icon, products }) => `
+      ${groups.map(({ id, name }) => `
         <button type="button" class="menu-tab" role="tab" id="tab-${id}" aria-controls="panel-${id}"
-          aria-selected="${id === activeTab}" tabindex="${id === activeTab ? 0 : -1}">
-          <span aria-hidden="true">${icon}</span> ${escapeHTML(name)}
-          <span class="menu-tab__count" aria-label="${products.length} productos">${products.length}</span>
-        </button>`).join("")}
+          aria-selected="${id === activeTab}" tabindex="${id === activeTab ? 0 : -1}">${escapeHTML(name)}</button>`).join("")}
     </div>
     ${groups.map(({ id, name, description, products }) => `
       <div class="category" role="tabpanel" id="panel-${id}" aria-labelledby="tab-${id}" tabindex="0" ${id === activeTab ? "" : "hidden"}>

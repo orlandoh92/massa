@@ -61,6 +61,10 @@
     scroll-behavior: smooth;
 }
 
+/* Los navegadores no heredan la fuente en botones y campos: así usan Inter
+   (los que deben ir en Oswald la declaran en su propia regla) */
+button, input, select, textarea { font-family: inherit; }
+
 body {
     font-family: var(--font-body);
     color: var(--color-ink);
@@ -404,26 +408,11 @@ nav a:not(:last-child)::after {
     outline-offset: 2px;
 }
 
+/* Pestaña activa: amarillo de la marca con el texto en negro (también en Navidad) */
 .menu-tab[aria-selected="true"] {
     background-color: var(--color-accent);
     border-color: var(--color-accent);
     color: var(--color-dark);
-}
-
-.menu-tab__count {
-    min-width: 1.4rem;
-    padding: 0 0.4rem;
-    border-radius: 999px;
-    background-color: var(--color-accent-soft);
-    font-family: var(--font-body);
-    font-size: 0.7rem;
-    font-weight: 600;
-    text-align: center;
-}
-
-.menu-tab[aria-selected="true"] .menu-tab__count {
-    background-color: var(--color-dark);
-    color: var(--color-accent);
 }
 
 .category {
@@ -1627,11 +1616,14 @@ button[type="submit"]:disabled {
 /* LOGO Y MARCA EN UNA LÍNEA: [logo] · Pizzería [estado] — barra más delgada */
 header:not(.panel-header) { padding-top: 0.7rem; padding-bottom: 0.7rem; }
 
+/* Marca en dos líneas: "[logo] · PIZZERÍA" arriba y el estado del local debajo */
 header:not(.panel-header) .header-brand {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 0.35rem 0.6rem;
+    column-gap: 0.6rem;
+    row-gap: 0.3rem;
 }
 
 header:not(.panel-header) .header-brand h1 { line-height: 1; }
@@ -1651,18 +1643,56 @@ header:not(.panel-header) .header-brand p::before {
     line-height: 1;
 }
 
-header:not(.panel-header) .header-brand .status-chip { align-self: center; margin-left: 0.25rem; }
+header:not(.panel-header) .header-brand .status-chip { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
 
 .brand-link { display: inline-flex; }
 .brand-logo { display: block; width: auto; height: 34px; }
 .footer-logo { display: block; width: auto; height: 56px; margin: 0 auto; }
 
-.hero__logo {
+/* Marca del hero: el logo y, debajo, "PIZZERÍA" centrada con una línea a cada lado
+   que rellena el ancho del logo */
+.hero__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
     width: min(70vw, 380px);
-    height: auto;
-    filter: drop-shadow(0 10px 30px rgba(231, 187, 16, 0.25));
     animation: fade-in-up 0.7s ease-out forwards;
 }
+
+.hero__logo {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 10px 30px rgba(231, 187, 16, 0.25));
+}
+
+.hero__brand-word {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    font-family: var(--font-heading);
+    font-size: clamp(0.95rem, 3.6vw, 1.25rem);
+    font-weight: 700;
+    letter-spacing: 0.45em;
+    text-indent: 0.45em;          /* compensa el espacio final de la última letra: queda centrada */
+    text-transform: uppercase;
+    color: var(--color-ink);
+}
+
+.hero__brand-word::before,
+.hero__brand-word::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    border-radius: 2px;
+}
+
+.hero__brand-word::before { background: linear-gradient(to left, var(--color-accent), rgba(231, 187, 16, 0.15)); }
+.hero__brand-word::after  { background: linear-gradient(to right, var(--color-accent), rgba(231, 187, 16, 0.15)); }
+
+html.tema-navidad .hero__brand-word::before { background: linear-gradient(to left, var(--xmas-red), rgba(200, 49, 43, 0.15)); }
+html.tema-navidad .hero__brand-word::after  { background: linear-gradient(to right, var(--xmas-green), rgba(31, 122, 70, 0.15)); }
 
 #hero h2#hero-greeting { font-size: 2.4rem; }
 
@@ -1894,6 +1924,31 @@ button.promo:hover { background-color: rgba(231, 187, 16, 0.16); }
 
 .reserve-promo h2 { font-size: 2.2rem; text-transform: uppercase; letter-spacing: 2px; }
 .reserve-promo p { color: var(--color-ink-secondary); margin-bottom: 1.5rem; }
+
+/* Lo que distingue al local: 4 tarjetas con borde amarillo (2 × 2; una columna en el teléfono) */
+.reserve-perks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0 0 2rem;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+}
+
+.reserve-perks li {
+    padding: 0.8rem 1.1rem;
+    border: 1px solid var(--color-line);
+    border-left: 3px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-card);
+    color: var(--color-ink);
+    font-size: 0.95rem;
+}
+
+@media (max-width: 560px) {
+    .reserve-perks { grid-template-columns: 1fr; }
+}
 
 /* PEDIDO */
 .order-layout {
@@ -2218,6 +2273,18 @@ button.promo:hover { background-color: rgba(231, 187, 16, 0.16); }
 .stars button:hover, .stars button.on { color: var(--color-accent); }
 .stars--big button { font-size: 2.4rem; }
 
+/* Títulos de sección en el amarillo de la marca.
+   Excepciones: el saludo del hero (blanco, bajo el logo amarillo) y "Massa Skate",
+   cuya sección ya es amarilla (ahí el título va oscuro para que se lea) */
+#menu > h2,
+#merch > h2,
+#stickers > h2,
+#order > h2,
+.stamps-promo h2,
+.reserve-promo h2 {
+    color: var(--color-accent);
+}
+
 /* Al pulsar un enlace de la barra, el borde superior de la sección encaja justo con el
    borde inferior de la barra (en Navidad, justo debajo de las luces que cuelgan de ella) */
 :root { --header-overhang: 0px; }
@@ -2237,8 +2304,6 @@ html.tema-navidad #hero {
 
 html.tema-navidad .product[data-category] .product__media { position: relative; }
 html.tema-navidad .stamps-promo { border-color: rgba(200, 49, 43, 0.5); }
-html.tema-navidad .menu-tab[aria-selected="true"] { background-color: var(--xmas-red); border-color: var(--xmas-red); color: var(--color-white); }
-html.tema-navidad .menu-tab[aria-selected="true"] .menu-tab__count { background-color: var(--color-white); color: var(--xmas-red); }
 html.tema-navidad .order-bar { background: linear-gradient(90deg, var(--xmas-red), #e0463f); color: var(--color-white); }
 html.tema-navidad .order-bar__count { background-color: var(--color-white); color: var(--xmas-red); }
 html.tema-navidad .sheet { border-top-color: var(--xmas-red); }

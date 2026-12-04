@@ -55,7 +55,11 @@
             <!-- HERO — Bienvenida, acciones principales y avisos del día -->
             <section id="hero">
                 <p class="hero__season" id="hero-season" hidden>🎄 ¡Feliz Navidad de parte de Massa! Prueba la edición navideña</p>
-                <img class="hero__logo" src="assets/img/massa-logo-640.png" alt="Massa" width="640" height="261">
+                <!-- Marca: logo y "Pizzería" centrada debajo, con una línea a cada lado -->
+                <div class="hero__brand" role="img" aria-label="Massa Pizzería">
+                    <img class="hero__logo" src="assets/img/massa-logo-640.png" alt="" width="640" height="261">
+                    <span class="hero__brand-word" aria-hidden="true">Pizzería</span>
+                </div>
                 <!-- Saludo según la hora (y con el nombre si ya pidió antes): lo pone script.js -->
                 <h2 id="hero-greeting">¡Bienvenido a Massa!</h2>
                 <p class="hero__lead">Pizzas napolitanas de masa madre · Pide aquí y te lo llevamos o lo buscas.</p>
@@ -100,7 +104,7 @@
 
             <!-- MERCH -->
             <section id="merch">
-                <h2>Merch Massa</h2>
+                <h2>Massa Merch</h2>
                 <p class="section-intro">Lleva la marca contigo. Agrégalo a tu pedido o cómpralo en el local.</p>
                 <div id="merch-container" class="merch-grid"></div>
             </section>
@@ -138,7 +142,13 @@
             <section id="reservar">
                 <div class="reserve-promo">
                     <h2>¿Vienen a comer?</h2>
-                    <p>Reserva tu mesa en un minuto. Te confirmamos por WhatsApp.</p>
+                    <p>Un lugar para pasarla bien, sin dresscode y sin apuros. Reserva tu mesa en un minuto: te confirmamos por WhatsApp.</p>
+                    <ul class="reserve-perks">
+                        <li>Masa madre con 48 horas de fermentación</li>
+                        <li>Horno de piedra a 450 °C</li>
+                        <li>Ingredientes frescos todos los días</li>
+                        <li>Música en vivo los fines de semana</li>
+                    </ul>
                     <button type="button" class="btn-primary" data-open="reservation">📅 Reservar mesa</button>
                 </div>
             </section>
