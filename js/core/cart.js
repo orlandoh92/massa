@@ -1,61 +1,66 @@
 // cart.js
-// Pure functions to manage the order.
-// A cart is an array of lines: { value: "margherita", quantity: 2 }
-// Names and prices are NOT stored here: they are looked up in the catalog
-// (menu + merch) that script.js passes in.
+// Funciones puras para el pedido en curso (sin DOM).
+// Una línea es: { value, size, extras: [ids], note, quantity }
+// Dos líneas del mismo producto con distinto tamaño, extras o nota son líneas distintas.
+// Nombres y precios NO se guardan aquí: se calculan con el catálogo (api.js → priceLines).
 
-const roundToCents = (amount) => Math.round(amount * 100) / 100
+export const MAX_QUANTITY = 30
 
-// Adds one unit of a product. If it is already in the cart, increases its quantity
-export const addToCart = (cart, value) => {
-  const exists = cart.some(line => line.value === value)
+export const lineKey = (line) =>
+  [line.value, line.size ?? "", [...(line.extras ?? [])].sort().join("+"), (line.note ?? "").trim()].join("|")
 
-  if (!exists) return [...cart, { value, quantity: 1 }]
-
-  return cart.map(line =>
-    line.value === value ? { ...line, quantity: line.quantity + 1 } : line
-  )
+// Agrega una línea; si ya hay una igual, suma la cantidad
+export const addToCart = (cart, line) => {
+  const newLine = {
+    value: line.value,
+    size: line.size ?? null,
+    extras: [...(line.extras ?? [])],
+    note: (line.note ?? "").trim().slice(0, 80),
+    quantity: Math.max(1, Math.min(MAX_QUANTITY, line.quantity ?? 1))
+  }
+  const key = lineKey(newLine)
+  const exists = cart.some(l => lineKey(l) === key)
+  if (!exists) return [...cart, newLine]
+  return cart.map(l => lineKey(l) === key
+    ? { ...l, quantity: Math.min(MAX_QUANTITY, l.quantity + newLine.quantity) }
+    : l)
 }
 
-// Changes a line's quantity by `delta` (+1 or -1). Removes the line if it reaches 0
-export const changeQuantity = (cart, value, delta) =>
+// Cambia la cantidad de una línea en `delta`. Si llega a 0, la quita
+export const changeQuantity = (cart, key, delta) =>
   cart
-    .map(line =>
-      line.value === value ? { ...line, quantity: line.quantity + delta } : line
-    )
-    .filter(line => line.quantity > 0)
+    .map(l => lineKey(l) === key ? { ...l, quantity: Math.min(MAX_QUANTITY, l.quantity + delta) } : l)
+    .filter(l => l.quantity > 0)
 
-// Removes a product from the cart completely
-export const removeFromCart = (cart, value) =>
-  cart.filter(line => line.value !== value)
+export const removeFromCart = (cart, key) => cart.filter(l => lineKey(l) !== key)
 
-// Total price of the cart, looking up each price in the menu
-export const getCartTotal = (cart, menuItems) => {
-  const total = cart.reduce((acc, line) => {
-    const product = menuItems.find(item => item.value === line.value)
-    return product ? acc + product.price * line.quantity : acc
-  }, 0)
+export const countUnits = (cart) => cart.reduce((acc, l) => acc + l.quantity, 0)
 
-  return roundToCents(total)
-}
-
-const MAX_QUANTITY = 99
-
-// Cleans untrusted data (e.g. from localStorage) and returns a valid cart.
-// Keeps only lines that point to a real menu product with a whole quantity > 0
-export const sanitizeCart = (raw, menuItems) => {
+// Limpia datos no confiables (localStorage): solo productos que existen,
+// tamaños y extras válidos y cantidades enteras
+export const sanitizeCart = (raw, findProduct, getExtrasFor) => {
   if (!Array.isArray(raw)) return []
+  return raw.flatMap(line => {
+    if (!line || typeof line !== "object") return []
+    const product = findProduct(line.value)
+    if (!product || product.soldOut) return []
+    if (!Number.isInteger(line.quantity) || line.quantity < 1) return []
 
-  return raw
-    .filter(line =>
-      line !== null &&
-      typeof line === "object" &&
-      menuItems.some(item => item.value === line.value) &&
-      Number.isInteger(line.quantity) &&
-      line.quantity > 0
-    )
-    .map(line => ({
-      value: line.value,
+    const sizes = product.sizes ?? []
+    const size = sizes.length
+      ? (sizes.some(s => s.name === line.size) ? line.size : null)
+      : null
+    if (sizes.length && !size) return []
+
+    const allowed = getExtrasFor(product).map(e => e.id)
+    const extras = Array.isArray(line.extras) ? line.extras.filter(id => allowed.includes(id)) : []
+
+    return [{
+      value: product.value,
+      size,
+      extras,
+      note: typeof line.note === "string" ? line.note.trim().slice(0, 80) : "",
       quantity: Math.min(line.quantity, MAX_QUANTITY)
-    }))
+    }]
+  })
 }

@@ -1,156 +1,178 @@
 // data.js
-// Única fuente de datos del negocio: información general, categorías,
-// productos del menú y merch. Para cambiar precios, platos o enlaces
-// solo hay que editar este archivo.
+// Única fuente de datos del negocio: identidad, horario, pagos, mesas, meseros y reglas.
+// La CARTA (productos y extras) está en carta.js, generada con
+// herramientas/importar-carta.mjs a partir de la carta real de Massa.
+
+import { menuItems, pizzaExtras } from "./carta.js"
+export { menuItems, pizzaExtras }
 
 export const business = {
-  name: "MASSA",
-  slogan: "Pizza artesanal",
+  name: "Massa",
+  fullName: "Massa Pizzería",
+  slogan: "Pizzas napolitanas de masa madre",
+  tagline: "Pide aquí y te lo llevamos o lo buscas",
+  region: "Portuguesa, Venezuela",
+  // Ubicación para el mapa. Con la dirección exacta del local, cambiar este texto
+  mapQuery: "Portuguesa, Venezuela",
+  whatsapp: "+58 412-6442140",
+  whatsappLink: "https://wa.me/584126442140",
+  instagram: "@massapizzeria",
+  instagramLink: "https://instagram.com/massapizzeria",
+  logo: "assets/img/massa-logo-640.png",
+  // Horario por día (0 = domingo). close <= open → cierra al día siguiente.
+  // kitchen: hora en que cierra la cocina (el local sigue abierto un rato más)
   schedule: {
-    weekday: { open: 11, close: 23 },
-    weekend: { open: 11, close: 2 }   // cierra al día siguiente a las 2am
+    0: { open: "11:00", close: "00:00", kitchen: "23:30" },
+    1: { open: "11:00", close: "00:00", kitchen: "23:30" },
+    2: { open: "11:00", close: "00:00", kitchen: "23:30" },
+    3: { open: "11:00", close: "00:00", kitchen: "23:30" },
+    4: { open: "11:00", close: "03:00", kitchen: "02:30" },
+    5: { open: "11:00", close: "03:00", kitchen: "02:30" },
+    6: { open: "11:00", close: "03:00", kitchen: "02:30" }
   },
   links: {
-    // URL del videojuego de la marca. Mientras esté vacía, el botón
-    // se muestra como "Próximamente" y no lleva a ningún sitio.
-    game: ""
-  }
+    game: "",               // URL de "Massa Skate" (vacía = "Próximamente")
+    gameName: "Massa Skate"
+  },
+  // El pago NO se hace en la web: la caja lo confirma después
+  paymentMethods: [
+    { id: "pago-movil", name: "Pago móvil", needsRef: true },
+    { id: "efectivo", name: "Efectivo ($ o Bs)", needsCashPhoto: true },
+    { id: "binance", name: "Binance (USDT)", needsRef: true },
+    { id: "zelle", name: "Zelle", needsRef: true }
+  ],
+  // DEMO: datos de pago de ejemplo (nunca poner los reales en la demo)
+  paymentInfo: {
+    "pago-movil": [["Banco", "Banco de ejemplo (0000)"], ["Cédula", "V-00000000"], ["Teléfono", "0000-0000000"]],
+    "binance": [["Correo Binance", "pagos@ejemplo.com"]],
+    "zelle": [["Correo Zelle", "pagos@ejemplo.com"]]
+  },
+  // Ventajas de la portada
+  perks: [
+    { icon: "🍕", title: "Masa madre", text: "Pizzas napolitanas hechas como se debe" },
+    { icon: "🛵", title: "Delivery y Pick-Up", text: "Te lo llevamos o lo buscas" },
+    { icon: "💳", title: "Paga como quieras", text: "Pago móvil, Zelle, Binance o efectivo" }
+  ]
 }
 
-// Orden en que aparecen las pestañas del menú.
-// "recomendados" es una categoría virtual: reúne los productos con recommended: true
+// Valores por defecto de lo que el encargado cambia en /admin (ver api.js → getSettings)
+export const defaultSettings = {
+  deliveryFee: 3,            // $ por pedido de delivery
+  packagingFee: 1,           // $ por producto de cocina (delivery y pick-up)
+  packagingDrinkFee: 0.5,    // $ por bebida (delivery y pick-up)
+  exchangeRate: 935.48,      // Bs por $ (DEMO: tasa de ejemplo; 0 = no mostrar Bs)
+  seasonalTheme: "auto",     // "auto" (por fecha) | "navidad" | "ninguno"
+  priceOverrides: {},        // { productId: precio | { opción: precio } }
+  soldOut: [],               // ids agotados
+  recommended: null,         // null = los marcados en la carta; o lista de ids
+  // days: días de la semana en que sale (0 = domingo); vacío = todos
+  promos: [
+    { id: "promo-cuba-libre", text: "Cuba Libre 2 × $5", days: [4, 5, 6], active: true },
+    { id: "promo-mojitos", text: "Mojitos / Daiquiris 2 × $5", days: [4, 5, 6], active: true }
+  ],
+  ordersOpen: true           // pausar pedidos web (ej.: cocina llena)
+}
+
+// Tarjeta de sellos
+export const stampCard = {
+  goal: 9,                   // 9 sellos → la siguiente cena gratis
+  minOrder: 20,              // pedidos de $20 o más suman 1 sello al pagarse
+  prizeIds: ["pepperoni", "mamasitas"],
+  prizeSize: "Tradicional",  // tope: el precio del tamaño Tradicional
+  prizeText: "1 pizza Pepperoni (hasta la Tradicional) o unas Mamasitas, sin bebida"
+}
+
 export const menuCategories = [
-  { id: "recomendados", name: "Recomendados", icon: "⭐", description: "Los favoritos de la casa. Si es tu primera vez en MASSA, empieza por aquí." },
-  { id: "clasicas", name: "Clásicas", icon: "🍕", description: "Las de toda la vida, hechas como se debe. Pizza de 12\" (8 porciones)." },
-  { id: "especialidad", name: "Especialidad", icon: "🔥", description: "Combinaciones de la casa con más carácter. Pizza de 12\" (8 porciones)." },
-  { id: "gourmet", name: "Gourmet", icon: "✨", description: "Ingredientes importados y técnica de autor. Pizza de 12\" (8 porciones)." },
-  { id: "pastas-risottos", name: "Pastas y Risottos", icon: "🍝", description: "Pasta al dente y risottos cremosos, preparados al momento." },
-  { id: "sandwiches", name: "Sándwiches", icon: "🥪", description: "En focaccia de nuestra propia masa, horneada cada mañana." },
-  { id: "combos", name: "Combos", icon: "🎁", description: "Para compartir (o no). Más sabor por menos." },
-  { id: "bebidas", name: "Bebidas", icon: "🍋", description: "Bebidas de la casa preparadas a diario." },
-  { id: "postres", name: "Postres", icon: "🍰", description: "Porque siempre hay espacio para el postre." }
+  { id: "recomendados", name: "Recomendados", icon: "⭐", description: "Los favoritos de la casa. Si es tu primera vez en Massa, empieza por aquí." },
+  { id: "promos", name: "Promos del día", icon: "🔥", description: "Solo por hoy." },
+  { id: "clasicas", name: "Clásicas", icon: "🍕", description: "Las de nuestros inicios. Pizzetta 15 cm, Tradicional 28 cm o Familiar 40 cm." },
+  { id: "especialidad", name: "Especialidad", icon: "🍕", description: "Con su ingrediente estrella. Pizzetta, Tradicional o Familiar." },
+  { id: "gourmet", name: "Gourmet", icon: "🍕", description: "Combinaciones de la casa con ingredientes especiales." },
+  { id: "pastas-risottos", name: "Pastas y Risottos", icon: "🍝", description: "Fettuccine al huevo o risotto, con la salsa que elijas." },
+  { id: "sandwiches", name: "Sándwiches y panes", icon: "🥪", description: "Panuozzo, pizzadogs y focaccia de nuestra masa madre." },
+  { id: "combos", name: "Combos", icon: "🍕", description: "Para compartir." },
+  { id: "bebidas", name: "Bebidas", icon: "🥤", description: "Jugos naturales, refrescos y milkshakes." },
+  { id: "bar", name: "Bebidas del restaurante", icon: "🍺", description: "Cervezas, cócteles y más. Solo mayores de edad." },
+  { id: "postres", name: "Postres", icon: "🍫", description: "Siempre hay espacio para el postre." }
 ]
 
-// tags reconocidos con estilo propio: "Vegetariana", "Picante", "Edición local"
-export const menuItems = [
-  // CLÁSICAS
-  { value: "margherita", name: "Margherita", price: 8.00, category: "clasicas", icon: "🍕", recommended: true, tags: ["Vegetariana"],
-    description: "Salsa pomodoro de tomates San Marzano, mozzarella fior di latte, albahaca fresca y aceite de oliva." },
-  { value: "pepperoni", name: "Pepperoni", price: 9.50, category: "clasicas", icon: "🍕", recommended: true,
-    description: "Pomodoro, mozzarella y doble pepperoni que se dora y encrespa en el horno de piedra." },
-  { value: "napolitana", name: "Napolitana", price: 9.00, category: "clasicas", icon: "🍕",
-    description: "Pomodoro, mozzarella, anchoas, alcaparras, aceitunas negras y orégano." },
-  { value: "hawaiana", name: "Hawaiana", price: 9.50, category: "clasicas", icon: "🍍",
-    description: "Pomodoro, mozzarella, jamón ahumado y piña asada a la brasa." },
-  { value: "jamon-champinones", name: "Jamón y Champiñones", price: 9.50, category: "clasicas", icon: "🍄",
-    description: "Pomodoro, mozzarella, jamón de pierna y champiñones salteados con ajo." },
-  { value: "cuatro-quesos", name: "Cuatro Quesos", price: 10.50, category: "clasicas", icon: "🧀", tags: ["Vegetariana"],
-    description: "Base blanca con mozzarella, gorgonzola, parmesano y queso de cabra." },
+const PIZZA_CATEGORIES = ["clasicas", "especialidad", "gourmet"]
+export const isPizza = (item) => PIZZA_CATEGORIES.includes(item?.category)
 
-  // ESPECIALIDAD
-  { value: "massa-suprema", name: "MASSA Suprema", price: 12.50, category: "especialidad", icon: "🍕", recommended: true,
-    description: "Pepperoni, salchicha italiana, pimentón, cebolla morada, champiñones y aceitunas negras." },
-  { value: "criolla", name: "Criolla", price: 12.00, category: "especialidad", icon: "🫓", recommended: true, tags: ["Edición local"],
-    description: "Carne mechada, plátano maduro, queso de mano y un toque de ají dulce." },
-  { value: "diavola", name: "Diavola", price: 11.50, category: "especialidad", icon: "🌶️", tags: ["Picante"],
-    description: "Pomodoro, mozzarella, salami picante, chile en hojuelas y miel picante." },
-  { value: "pollo-bbq", name: "Pollo BBQ", price: 11.50, category: "especialidad", icon: "🍗",
-    description: "Pollo desmechado en salsa BBQ ahumada, cebolla caramelizada, maíz dulce y cilantro." },
-  { value: "carbonara", name: "Carbonara", price: 12.00, category: "especialidad", icon: "🥓",
-    description: "Base de crema y yema, panceta crujiente, pecorino romano y pimienta negra recién molida." },
-  { value: "del-huerto", name: "Del Huerto", price: 11.00, category: "especialidad", icon: "🥬", tags: ["Vegetariana"],
-    description: "Berenjena, calabacín y pimentón asados, tomates secos, mozzarella y pesto de albahaca." },
+// Cómo se llama la elección del producto: tamaño en pizzas, opción en el resto (sabor, marca...)
+export const optionLabel = (item) => isPizza(item) ? "Tamaño" : "Elige"
 
-  // GOURMET
-  { value: "prosciutto-rucula", name: "Prosciutto e Rúcula", price: 14.50, category: "gourmet", icon: "🥩", recommended: true,
-    description: "Mozzarella, prosciutto di Parma, rúcula fresca, lascas de parmesano y reducción de balsámico." },
-  { value: "tartufo", name: "Tartufo", price: 15.50, category: "gourmet", icon: "🍄",
-    description: "Crema de trufa negra, mezcla de hongos silvestres, mozzarella fior di latte y huevo de corral." },
-  { value: "burrata", name: "Burrata", price: 15.00, category: "gourmet", icon: "🍅", tags: ["Vegetariana"],
-    description: "Pomodoro, burrata entera, tomates cherry confitados, pesto de albahaca y pistachos tostados." },
-  { value: "pera-gorgonzola", name: "Pera y Gorgonzola", price: 13.50, category: "gourmet", icon: "🍐", tags: ["Vegetariana"],
-    description: "Base blanca, gorgonzola dolce, pera caramelizada, nueces y un hilo de miel." },
-  { value: "frutti-di-mare-pizza", name: "Frutti di Mare", price: 16.50, category: "gourmet", icon: "🦐",
-    description: "Camarones, calamar y mejillones al ajillo sobre pomodoro, con perejil y ralladura de limón." },
+// Opción preseleccionada: la Tradicional en las pizzas; la primera en el resto
+export const defaultSize = (item) =>
+  item?.sizes?.find(s => /^tradicional/i.test(s.name)) ?? item?.sizes?.[0] ?? null
 
-  // PASTAS Y RISOTTOS
-  { value: "lasagna", name: "Lasagna della Nonna", price: 12.50, category: "pastas-risottos", icon: "🍝", recommended: true,
-    description: "Capas de pasta fresca, ragú de res, bechamel y parmesano gratinado al horno." },
-  { value: "spaghetti-bolognese", name: "Spaghetti Bolognese", price: 10.50, category: "pastas-risottos", icon: "🍝",
-    description: "Ragú de res cocinado a fuego lento durante 6 horas, parmesano y albahaca." },
-  { value: "fettuccine-alfredo", name: "Fettuccine Alfredo", price: 10.00, category: "pastas-risottos", icon: "🍝", tags: ["Vegetariana"],
-    description: "Fettuccine fresco en salsa de mantequilla, crema y parmigiano reggiano." },
-  { value: "penne-arrabbiata", name: "Penne all'Arrabbiata", price: 9.50, category: "pastas-risottos", icon: "🌶️", tags: ["Vegetariana", "Picante"],
-    description: "Salsa de tomate con ajo, guindilla y perejil fresco." },
-  { value: "gnocchi-pesto", name: "Gnocchi al Pesto", price: 11.00, category: "pastas-risottos", icon: "🌿", tags: ["Vegetariana"],
-    description: "Gnocchi de papa hechos en casa con pesto genovés, piñones y parmesano." },
-  { value: "risotto-funghi", name: "Risotto ai Funghi", price: 13.00, category: "pastas-risottos", icon: "🍚",
-    description: "Arroz arborio con hongos portobello y porcini, parmesano y aceite de trufa." },
-  { value: "risotto-mare", name: "Risotto Frutti di Mare", price: 15.50, category: "pastas-risottos", icon: "🦑",
-    description: "Arroz arborio con camarones, calamar y mejillones en fumet de mariscos." },
-
-  // SÁNDWICHES
-  { value: "panini-caprese", name: "Panini Caprese", price: 7.50, category: "sandwiches", icon: "🥪", tags: ["Vegetariana"],
-    description: "Focaccia, mozzarella fresca, tomate, albahaca y pesto. Con papas rústicas." },
-  { value: "panini-prosciutto", name: "Panini Prosciutto", price: 8.50, category: "sandwiches", icon: "🥪",
-    description: "Focaccia, prosciutto, mozzarella, rúcula y tomates secos. Con papas rústicas." },
-  { value: "pollo-pesto-sandwich", name: "Pollo al Pesto", price: 8.00, category: "sandwiches", icon: "🥪",
-    description: "Pechuga de pollo a la plancha, pesto, provolone y pimentón asado. Con papas rústicas." },
-  { value: "albondigas-parmigiana", name: "Albóndigas Parmigiana", price: 8.50, category: "sandwiches", icon: "🥖",
-    description: "Albóndigas de res en salsa pomodoro, mozzarella gratinada y albahaca. Con papas rústicas." },
-  { value: "porchetta", name: "Porchetta", price: 9.00, category: "sandwiches", icon: "🥖",
-    description: "Cerdo asado lentamente con hierbas, salsa verde y cebolla encurtida. Con papas rústicas." },
-
-  // COMBOS
-  { value: "combo-personal", name: "Combo Personal", price: 11.00, category: "combos", icon: "🍕",
-    description: "Pizza clásica personal de 8\" a elección + una bebida de la casa." },
-  { value: "combo-ejecutivo", name: "Combo Ejecutivo", price: 13.50, category: "combos", icon: "💼",
-    description: "Pasta o sándwich a elección + bebida de la casa + postre del día. Lunes a viernes, 11am a 3pm." },
-  { value: "combo-pareja", name: "Combo Pareja", price: 22.00, category: "combos", icon: "💛", recommended: true,
-    description: "Pizza de especialidad de 12\" + pan de ajo + dos bebidas de la casa." },
-  { value: "combo-familiar", name: "Combo Familiar", price: 36.00, category: "combos", icon: "👨‍👩‍👧‍👦",
-    description: "Dos pizzas clásicas de 12\" + una pasta para compartir + jarra de limonada (1 L)." },
-
-  // BEBIDAS DE LA CASA
-  { value: "limonada-hierbabuena", name: "Limonada de Hierbabuena", price: 3.50, category: "bebidas", icon: "🍋",
-    description: "Limón recién exprimido, hierbabuena fresca y hielo frappé." },
-  { value: "limonada-coco", name: "Limonada de Coco", price: 4.00, category: "bebidas", icon: "🥥",
-    description: "Limonada cremosa con leche de coco. La favorita para el calor." },
-  { value: "papelon-limon", name: "Papelón con Limón", price: 3.00, category: "bebidas", icon: "🧃", tags: ["Edición local"],
-    description: "Papelón artesanal con limón, como en casa." },
-  { value: "te-durazno", name: "Té Frío de Durazno", price: 3.00, category: "bebidas", icon: "🍑",
-    description: "Té negro infusionado en casa con durazno natural, poco dulce." },
-  { value: "soda-italiana", name: "Soda Italiana", price: 3.50, category: "bebidas", icon: "🫧",
-    description: "Agua con gas y sirope artesanal: frutos rojos, maracuyá o limón." },
-  { value: "refresco", name: "Refresco", price: 2.00, category: "bebidas", icon: "🥤",
-    description: "Lata de 355 ml. Pregunta por los sabores disponibles." },
-  { value: "agua", name: "Agua Mineral", price: 1.50, category: "bebidas", icon: "💧",
-    description: "Con o sin gas, 500 ml." },
-
-  // POSTRES
-  { value: "tiramisu", name: "Tiramisú", price: 6.00, category: "postres", icon: "☕", recommended: true,
-    description: "Bizcochos de soletilla en café espresso, crema de mascarpone y cacao amargo." },
-  { value: "panna-cotta", name: "Panna Cotta", price: 5.50, category: "postres", icon: "🍮",
-    description: "Crema de vainilla con coulis de frutos rojos." },
-  { value: "cannoli", name: "Cannoli Siciliano", price: 5.00, category: "postres", icon: "🥐",
-    description: "Dos unidades rellenas de ricotta dulce, chispas de chocolate y pistacho." },
-  { value: "pizza-nutella", name: "Pizza de Nutella", price: 8.00, category: "postres", icon: "🍫",
-    description: "Para compartir: masa dulce, Nutella, fresas y avellanas tostadas." },
-  { value: "gelato", name: "Gelato Artesanal", price: 4.50, category: "postres", icon: "🍨",
-    description: "Dos bolas a elección: pistacho, stracciatella o fior di latte." }
+// Productos de temporada: solo aparecen con el tema navideño activo.
+// DEMO: son ejemplos para mostrar la idea; el encargado definiría los reales.
+const PIZZA_SIZES = (pizzetta, tradicional, familiar) => [
+  { name: "Pizzetta 15 cm", price: pizzetta },
+  { name: "Tradicional 28 cm", price: tradicional },
+  { name: "Familiar 40 cm", price: familiar }
 ]
+
+export const seasonalItems = {
+  navidad: [
+    { value: "pizza-pernil", name: "Pizza de Pernil Navideña", category: "gourmet", icon: "🎄", seasonal: "navidad",
+      sizes: PIZZA_SIZES(12, 17, 24), description: "Salsa napolitana · Mozzarella · Pernil horneado · Cebolla caramelizada · Piña asada" },
+    { value: "ponche-crema", name: "Ponche Crema", price: 4, category: "bar", icon: "🥛", station: "barra", seasonal: "navidad",
+      description: "El clásico de diciembre, bien frío." },
+    { value: "panettone-nutella", name: "Panettone con Nutella", price: 6, category: "postres", icon: "🎁", seasonal: "navidad",
+      description: "Porción tibia de panettone con Nutella." }
+  ]
+}
 
 export const merchItems = [
-  { value: "merch-camiseta", name: "Camiseta MASSA", price: 18.00, category: "merch", icon: "👕",
-    description: "Algodón 100 %, logo serigrafiado al frente. Tallas S a XL." },
-  { value: "merch-gorra", name: "Gorra Snapback", price: 15.00, category: "merch", icon: "🧢",
-    description: "Bordado frontal en amarillo MASSA, ajustable." },
-  { value: "merch-delantal", name: "Delantal Pizzaiolo", price: 22.00, category: "merch", icon: "🧑‍🍳",
-    description: "Lona resistente con bolsillo frontal. El mismo que usa nuestro equipo." },
-  { value: "merch-taza", name: "Taza de Cerámica", price: 10.00, category: "merch", icon: "☕",
-    description: "350 ml, apta para lavavajillas y microondas." },
-  { value: "merch-tote", name: "Tote Bag", price: 12.00, category: "merch", icon: "👜",
-    description: "Bolso de lona para el mercado, la playa o lo que sea." },
-  { value: "merch-stickers", name: "Pack de Stickers", price: 4.00, category: "merch", icon: "🏷️",
-    description: "Seis diseños de vinilo resistentes al agua." }
+  { value: "merch-camiseta", name: "Camiseta Massa", price: 18, category: "merch", icon: "👕",
+    description: "Algodón 100 %, logo al frente. Tallas S a XL." },
+  { value: "merch-gorra", name: "Gorra", price: 15, category: "merch", icon: "🧢",
+    description: "Bordada, ajustable." },
+  { value: "merch-taza", name: "Taza", price: 10, category: "merch", icon: "☕",
+    description: "Cerámica, 350 ml." },
+  { value: "merch-tote", name: "Tote Bag", price: 12, category: "merch", icon: "👜",
+    description: "Lona resistente." }
 ]
+
+// Stickers (calcomanías) que el restaurante regala en la sede.
+// DEMO: ilustraciones de ejemplo; reemplazar por las fotos reales en assets/stickers/
+export const stickers = [
+  { id: "porcion", name: "La Porción", icon: "🍕" },
+  { id: "horno", name: "Horno de piedra", icon: "🔥" },
+  { id: "skate", name: "Massa Skate", icon: "🛹" },
+  { id: "masa", name: "Masa madre", icon: "🫓" },
+  { id: "pepperoni", name: "Pepperoni lover", icon: "❤️" },
+  { id: "noche", name: "Pizza de noche", icon: "🌙" }
+]
+
+// Plano del local (pisos y mesas del sistema actual de Massa)
+export const floors = [
+  { id: "planta-baja", name: "Planta baja" },
+  { id: "planta-alta", name: "Planta alta" },
+  { id: "karaoke", name: "Salón Karaoke" }
+]
+
+const mesa = (n, floor, seats = 4) => ({ n, floor, seats })
+const barra = (n) => ({ n: 100 + n, floor: "planta-baja", seats: 1, bar: true, label: `B${n}` })
+
+export const tables = [
+  ...[1, 2, 3, 4, 5].map(n => mesa(n, "planta-baja")),
+  ...[6, 7, 8, 9, 10].map(n => mesa(n, "planta-alta")),
+  ...[11, 12, 13, 14, 15].map(n => mesa(n, "karaoke")),
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(barra)
+]
+
+// Meseros de la demo (el código lo da el encargado en /admin)
+export const waiters = [
+  { id: "ana", name: "Ana", code: "1111" },
+  { id: "luis", name: "Luis", code: "2222" }
+]
+
+// Formas de entrega
+export const fulfillmentTypes = {
+  delivery: { name: "Delivery", icon: "🛵" },
+  pickup: { name: "Pick-Up", icon: "🥡" },
+  mesa: { name: "En el local", icon: "🍽" }
+}
