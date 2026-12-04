@@ -1487,6 +1487,9 @@ button[type="submit"]:disabled {
     color: var(--color-accent);
 }
 
+.confirmation__bs { font-size: 0.85rem; color: var(--color-ink-secondary); }
+.confirmation__bs span:first-child::first-letter { text-transform: uppercase; }
+
 .confirmation__payment {
     font-size: 0.9rem;
     color: var(--color-ink-secondary);
@@ -1517,6 +1520,9 @@ button[type="submit"]:disabled {
 }
 
 /* ===== SITIO: SECCIONES Y DINÁMICAS DE MASSA ===== */
+
+/* Lo oculto con el atributo hidden queda oculto aunque su clase tenga display propio */
+[hidden] { display: none !important; }
 
 .sr-only {
     position: absolute;
