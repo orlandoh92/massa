@@ -8,30 +8,47 @@ import { getSettings, updateSettings, getActiveSeason, subscribe } from "./api.j
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches
 let current = undefined
-let snowLayer = null
 
-const startSnow = () => {
-  if (snowLayer || reducedMotion) return
-  snowLayer = document.createElement("div")
-  snowLayer.className = "nieve"
-  snowLayer.setAttribute("aria-hidden", "true")
-  snowLayer.innerHTML = Array.from({ length: 28 }, () => {
-    const size = (6 + Math.random() * 10).toFixed(1)
-    return `<i style="left:${(Math.random() * 100).toFixed(2)}%;--s:${size}px;--d:${(7 + Math.random() * 9).toFixed(1)}s;--r:${(-Math.random() * 16).toFixed(1)}s;--x:${((Math.random() - 0.5) * 80).toFixed(0)}px">❄</i>`
-  }).join("")
-  document.body.appendChild(snowLayer)
+// Efecto ambiental de fondo: nieve que cae (Navidad) o brasas que suben del horno (modo normal).
+// Solo decorativo: no se puede tocar y no se muestra si el dispositivo pide "reducir movimiento"
+let ambient = null   // { kind: "nieve" | "brasas", layer }
+
+const AMBIENTS = {
+  nieve: {
+    count: 28,
+    particle: () => {
+      const size = (6 + Math.random() * 10).toFixed(1)
+      return `<i style="left:${(Math.random() * 100).toFixed(2)}%;--s:${size}px;--d:${(7 + Math.random() * 9).toFixed(1)}s;--r:${(-Math.random() * 16).toFixed(1)}s;--x:${((Math.random() - 0.5) * 80).toFixed(0)}px">❄</i>`
+    }
+  },
+  brasas: {
+    count: 22,
+    particle: () => {
+      const size = (2.5 + Math.random() * 4.5).toFixed(1)
+      return `<i style="left:${(Math.random() * 100).toFixed(2)}%;--s:${size}px;--d:${(7 + Math.random() * 8).toFixed(1)}s;--r:${(-Math.random() * 15).toFixed(1)}s;--x:${((Math.random() - 0.5) * 140).toFixed(0)}px;--f:${(0.6 + Math.random() * 0.9).toFixed(2)}s"></i>`
+    }
+  }
 }
 
-const stopSnow = () => {
-  snowLayer?.remove()
-  snowLayer = null
+const setAmbient = (kind) => {
+  if (ambient?.kind === kind) return
+  ambient?.layer.remove()
+  ambient = null
+  if (!kind || reducedMotion) return
+  const layer = document.createElement("div")
+  layer.className = kind
+  layer.setAttribute("aria-hidden", "true")
+  layer.innerHTML = Array.from({ length: AMBIENTS[kind].count }, AMBIENTS[kind].particle).join("")
+  document.body.appendChild(layer)
+  ambient = { kind, layer }
 }
 
-// Aplica el tema activo. options.snow: si esta página muestra nieve
-export const applySeason = ({ snow = false } = {}) => {
+// Aplica el tema activo. options.effects: si esta página muestra el efecto de fondo
+// (nieve en Navidad, brasas el resto del año). Se acepta también el nombre anterior, options.snow
+export const applySeason = ({ effects = false, snow = false } = {}) => {
   const season = getActiveSeason()
   document.documentElement.classList.toggle("tema-navidad", season === "navidad")
-  if (season === "navidad" && snow) startSnow(); else stopSnow()
+  setAmbient(effects || snow ? (season === "navidad" ? "nieve" : "brasas") : null)
   if (season !== current) {
     const previous = current
     current = season
